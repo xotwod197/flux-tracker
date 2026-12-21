@@ -36,6 +36,10 @@ $Script:Config = @{
     # How many auto-backups to keep. 10 is a good default.
     MaxBackups    = 10
 
+    # Safety cap. Writes bigger than this are refused and logged instead of saved,
+    # so a bug can never balloon the data file. Normal files are well under 1 MB.
+    MaxDataSizeMB = 25
+
     # Location of the HTML file (should sit next to this script). Leave as-is.
     HtmlFile      = Join-Path $PSScriptRoot "Flux-Tracker.html"
 
@@ -125,7 +129,8 @@ function Read-FluxData {
         return '{"error":"network_unavailable"}'
     }
     try {
-        $content = Get-Content -Path $Script:DataPath -Raw -Encoding UTF8 -ErrorAction Stop
+        # Explicit .NET UTF-8 read - avoids PowerShell 5.1 vs 7 encoding differences
+        $content = [System.IO.File]::ReadAllText($Script:DataPath, [System.Text.UTF8Encoding]::new($false))
         if ([string]::IsNullOrWhiteSpace($content)) {
             return '{"projects":[],"tasks":[],"tags":[]}'
         }
@@ -144,12 +149,20 @@ function Write-FluxData {
     }
 
     try {
+        # Runaway-growth guard: refuse oversized payloads rather than persist the damage.
+        $sizeMB = [math]::Round($JsonContent.Length / 1MB, 2)
+        if ($sizeMB -gt $Script:Config.MaxDataSizeMB) {
+            Write-FluxLog "REFUSED write: payload is $sizeMB MB (cap $($Script:Config.MaxDataSizeMB) MB). Data file left untouched." -Level ERROR
+            return @{ success = $false; reason = "payload_too_large_${sizeMB}MB" }
+        }
+
         # Validate JSON
         $null = $JsonContent | ConvertFrom-Json -ErrorAction Stop
 
         # Atomic write: write to .tmp then rename
         $tmpPath = "$Script:DataPath.tmp"
-        Set-Content -Path $tmpPath -Value $JsonContent -Encoding UTF8 -ErrorAction Stop
+        # Explicit UTF-8 without BOM, same on PowerShell 5.1 and 7
+        [System.IO.File]::WriteAllText($tmpPath, $JsonContent, [System.Text.UTF8Encoding]::new($false))
 
         # Backup current file before overwriting
         if (Test-Path $Script:DataPath) {
@@ -189,7 +202,7 @@ function Send-Response {
     param(
         $Response,
         [string]$Content,
-        [string]$ContentType = 'application/json',
+        [string]$ContentType = 'application/json; charset=utf-8',
         [int]$StatusCode = 200
     )
     try {
@@ -266,7 +279,7 @@ function Start-FluxServer {
                     }
 
                     '^POST /api/data$' {
-                        $reader = New-Object System.IO.StreamReader($request.InputStream, $request.ContentEncoding)
+                        $reader = New-Object System.IO.StreamReader($request.InputStream, [System.Text.Encoding]::UTF8)
                         $body = $reader.ReadToEnd()
                         $reader.Close()
                         $result = Write-FluxData -JsonContent $body

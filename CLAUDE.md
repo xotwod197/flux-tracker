@@ -20,7 +20,11 @@ and a scheduled task so it auto-starts at login.
 
 Features: Dashboard (bento stat cards with sparklines), Kanban / List / Calendar views, task detail
 sheet, subtasks, recurring tasks, tags with collapse, completion history, Pomodoro timer,
-Comfy/Compact density toggle, light and dark mode.
+Comfy/Compact density toggle, light and dark mode, Apple-style date & time picker with optional
+due time.
+
+**Task data:** `due` is `YYYY-MM-DD` (or null); `dueTime` is optional `HH:MM` 24-hour and only
+exists when a time was set (old tasks without it behave exactly as before).
 
 Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux".
 
@@ -28,7 +32,7 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 
 | File | Purpose |
 |---|---|
-| `Flux-Tracker.html` | The whole app — UI, logic, styling. Single self-contained file, no build step, no external dependencies. |
+| `Flux-Tracker.html` | The whole app — UI, logic, styling. Single self-contained file, no build step. Only external load is Google Fonts (Plus Jakarta Sans, Inter, JetBrains Mono); it falls back to system fonts offline. |
 | `Start-Flux.ps1` | PS 5.1-compatible local server + JSON persistence. **The repo copy is the generic/public version** (`DataFolder` defaults to `Documents\Flux_Data`). Ramiro's personal install points at his own share — don't overwrite the repo copy with the personal one. |
 | `Flux.vbs` / `Flux-AutoLaunch.vbs` | Silent launchers (start server, open the PWA). |
 | `README.md` | Public README with the screenshot gallery. Update the gallery when the look changes. |
@@ -37,17 +41,34 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 
 ## Where things live (work PC)
 
-- **Live install:** `C:\My Apps\Flux\` — this is what actually runs. Older looks kept beside it as
-  `Flux-Tracker-BEFORE-TERMINAL.html`, `Flux-Tracker-TERMINAL.html`, `Flux-Tracker-IOS.html`.
+- **Live install:** `C:\My Apps\Flux\` — this is what actually runs. Older versions kept beside it as
+  `Flux-Tracker-BEFORE-TERMINAL.html`, `Flux-Tracker-TERMINAL.html`, `Flux-Tracker-IOS.html`,
+  `Flux-Tracker-PRE-PICKER.html` (macOS look before the date/time picker).
 - **Git clone:** `C:\Users\rherrera\github\flux-tracker\` — kept separate from the install.
 - **Workflow:** edit/test in `C:\My Apps\Flux\Flux-Tracker.html` → copy it into the clone →
   `git add -A; git commit; git push` with the git CLI.
 - Two Claude accounts are used (work + home). Neither can see the other's chat history — this
   file is the shared memory.
 
+## Repo (universal) vs. work PC (personal) — differences that are on purpose
+
+| File | Repo copy | `C:\My Apps\Flux` copy |
+|---|---|---|
+| `Flux-Tracker.html` | **Identical** — always copy the live file into the clone. | |
+| `Start-Flux.ps1` | Generic: `DataFolder = $env:USERPROFILE\Documents\Flux_Data`, `AutoOpenBrowser = $true`, setup comments, `Test-DataFolder`. | Personal: DataFolder on Ramiro's own network share, `AutoOpenBrowser = $false`, `Test-NetworkShare`. **Logic must match** — port any code fix to both. |
+| `README.md` | Public install guide + screenshot gallery. | Personal setup notes with his share paths. Not synced. |
+| `Flux.vbs`, `Flux-AutoLaunch.vbs`, `LICENSE` | Same content (line endings may differ). | |
+
 ## Rules and preferences
 
-- Keep it **one HTML file**, no frameworks, no CDNs, works offline.
+- Keep it **one HTML file**, no frameworks, no CDNs (Google Fonts is the only exception), works offline.
+- UI reference for controls: Apple iOS 27 UI Kit (Sketch). The date/time picker copies its
+  "Compact Picker": Liquid Glass popover 320px, 13px corners, 12px side padding; header
+  "Month YYYY ›" 17px semibold with blue chevron; weekday row 13px bold caps secondary;
+  38px day circles, 20px numbers; today = blue text on 12% blue; selected = black circle
+  (white in dark); today+selected = blue circle; Time row 52px with time pill (12% gray fill)
+  and AM/PM segmented control (white thumb, #636366 in dark). Use it for any new pickers.
+- No native browser date/time inputs and no `prompt()`/`confirm()` — use the in-app picker.
 - `Start-Flux.ps1` must stay **PowerShell 5.1 compatible**.
 - Current look is **macOS-style** (not iPhone/iOS): Plus Jakarta Sans, system grays, glass chrome,
   Apple/SwiftUI-style spring motion on buttons, hover and view changes. Don't drift back to the
@@ -60,6 +81,28 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 - Screenshots in the repo use **demo data only** — nothing real.
 
 ## Changelog (newest first)
+
+### 2026-12-21
+- **Apple date & time picker** (copied from the iOS 27 UI Kit "Compact Picker"):
+  - Task sheet "Due" field is now pills — `Dec 24, 2026` + `2:30 PM` + ✕ clear — instead of
+    Chrome's native date input. Clicking opens a Liquid Glass popover: month grid, ‹ › month
+    arrows, tap the "December 2026 ›" header for month/year wheels, Time row with time pill
+    (opens hour/minute wheels) and AM/PM segmented control, ✕ to remove the time.
+  - Keyboard: arrows move days, PageUp/PageDown change month, Enter picks, Esc closes the
+    popover only (not the sheet). First click outside only dismisses the popover.
+  - **New optional field `dueTime`** ("HH:MM"). Shown as "Today, 2:30 PM" on cards, list,
+    detail, search, review/at-risk pages; list sorts same-day tasks by time; recurring copies
+    keep the time.
+  - A task due today with a time is **overdue once that time passes** (was date-only).
+  - Notifications check every minute; timed tasks notify "Due now" at their time.
+  - **Calendar page** restyled to the kit: "December 2026 ›" header opens the month/year
+    wheels, round ‹ › arrows, "Today" pill, caps weekday row, day-number circles (today = blue
+    filled), timed tasks show a short time ("2:30p") and are sorted by time within the day.
+  - Previous version kept as `Flux-Tracker-PRE-PICKER.html` in `C:\My Apps\Flux`.
+- **Server fixes ported to the repo's generic `Start-Flux.ps1`**: 25 MB write cap, explicit
+  UTF-8 (no BOM) read/write and UTF-8 request reader. Generic settings kept.
+- `C:\My Apps\Flux\Flux-AutoLaunch.vbs` updated to the repo's universal version (finds the PWA
+  from Chrome or Edge); old one kept as `Flux-AutoLaunch-OLD.vbs`.
 
 ### 2026-10-15
 - **macOS redesign** (`9b55983`): Apple-style spring motion, Back/Dashboard navigation,
@@ -81,4 +124,4 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 
 ## Open items
 
-- None recorded. Add here anything half-finished so the next session can pick it up.
+- Quick add (`#project !high ^tomorrow +tag`) has no time syntax yet.

@@ -3457,8 +3457,6 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230A84FF'/%3E%3Cpath d='M5 6.6 8 3.8l3 2.8M5 9.4l3 2.8 3-2.8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   .form-select option, .history-toolbar-select option { background: var(--bg-elev); color: var(--text); }
-  .form-input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
-  [data-theme="dark"] .form-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
   .form-input, .form-select, .form-textarea { color: var(--text); }
 
   /* Checkbox: macOS style — rounded square, blue when on */
@@ -3603,6 +3601,231 @@
   .detail-home { color: var(--text-muted); }
   .detail-home:hover { color: var(--accent); }
   .detail-meta-item, .detail-meta-row, .detail-progress, .detail-progress * { font-family: var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+  /* =================== DATE & TIME PICKER (Apple iOS 27 kit: Compact Picker) =================== */
+  :root {
+    --dtp-fill: rgba(118,118,128,0.12);
+    --dtp-label2: rgba(60,60,67,0.6);
+    --dtp-sep: #C6C6C8;
+    --dtp-sel-bg: #000;
+    --dtp-sel-fg: #fff;
+    --dtp-thumb: #fff;
+    --dtp-glass: linear-gradient(rgba(255,255,255,0.78), rgba(246,246,248,0.86));
+    --dtp-shadow: 0 0 0 0.5px rgba(0,0,0,0.10), 0 18px 46px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+  [data-theme="dark"] {
+    --dtp-fill: rgba(118,118,128,0.24);
+    --dtp-label2: rgba(235,235,245,0.6);
+    --dtp-sep: rgba(84,84,88,0.65);
+    --dtp-sel-bg: #fff;
+    --dtp-sel-fg: #000;
+    --dtp-thumb: #636366;
+    --dtp-glass: linear-gradient(rgba(38,38,40,0.72), rgba(26,26,26,0.92));
+    --dtp-shadow: 0 0 0 0.5px rgba(255,255,255,0.12), 0 18px 48px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+
+  /* ---- Field in the task sheet: date pill + time pill (kit "Buttons/Date and Time") ---- */
+  .dt-field { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-height: 30px; min-width: 0; }
+  .dt-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 10px;
+    border-radius: 999px;
+    background: var(--dtp-fill);
+    color: var(--text);
+    font-family: var(--font-body); font-size: 14px; font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s var(--ease-press, ease);
+  }
+  .dt-pill:active { transform: scale(0.96); }
+  .dt-pill.is-open { color: var(--accent); }
+  .dt-pill.is-empty { color: var(--text-subtle); }
+  .dt-pill svg.sf { width: 14px; height: 14px; opacity: 0.7; }
+  .dt-clear {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-subtle); font-size: 11px; margin-left: 2px;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .dt-clear:hover { background: var(--dtp-fill); color: var(--text); }
+
+  /* ---- Popover (kit "Compact Picker": Liquid Glass, 320 wide, 13px corners, 12px side padding) ---- */
+  .dtp {
+    position: fixed; z-index: 4000;
+    width: 320px; padding: 0 12px 4px;
+    border-radius: 13px;
+    background: var(--dtp-glass);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    box-shadow: var(--dtp-shadow);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    transform-origin: var(--dtp-origin, top left);
+    animation: dtpIn 0.42s var(--ease-bouncy, cubic-bezier(0.34,1.56,0.64,1)) both;
+  }
+  .dtp.closing { animation: dtpOut 0.16s cubic-bezier(0.4,0,1,1) both; pointer-events: none; }
+  @keyframes dtpIn { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+  @keyframes dtpOut { to { opacity: 0; transform: scale(0.94); } }
+
+  /* Header: "December 2026 ›" (17 semibold) + blue chevron, arrows on the right */
+  .dtp-head { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 4px 0 0 3px; }
+  .dtp-title {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 17px; font-weight: 600; line-height: 22px; color: var(--text);
+    padding: 4px 6px; margin-left: -6px; border-radius: 8px;
+    transition: color 0.2s ease, background-color 0.15s;
+  }
+  .dtp-title:hover { background: var(--dtp-fill); }
+  .dtp-title .dtp-chev { display: inline-flex; color: var(--accent); transition: transform 0.38s var(--ease-bouncy, ease); }
+  .dtp-title .dtp-chev svg.sf { width: 13px; height: 13px; stroke-width: 2.6; }
+  .dtp.my-open .dtp-title { color: var(--accent); }
+  .dtp.my-open .dtp-title .dtp-chev { transform: rotate(90deg); }
+  .dtp-arrows { display: flex; gap: 2px; transition: opacity 0.2s ease; }
+  .dtp.my-open .dtp-arrows { opacity: 0; pointer-events: none; }
+  .dtp-arrow {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text);
+    transition: background-color 0.15s, transform 0.12s var(--ease-press, ease);
+  }
+  .dtp-arrow:hover { background: var(--dtp-fill); }
+  .dtp-arrow:active { transform: scale(0.88); }
+  .dtp-arrow svg.sf { width: 18px; height: 18px; stroke-width: 2.4; }
+
+  /* Month grid: weekday row (13 bold, secondary, caps) + 38px day circles (20 regular) */
+  .dtp-body { position: relative; }
+  .dtp-week, .dtp-grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+  .dtp-week { height: 22px; align-items: center; }
+  .dtp-week span { font-size: 13px; font-weight: 700; line-height: 18px; color: var(--dtp-label2); text-transform: uppercase; letter-spacing: 0; }
+  .dtp-grid { row-gap: 4px; padding: 4px 0 8px; }
+  .dtp-grid.slide-next { animation: dtpSlideL 0.34s var(--ease-smooth, ease) both; }
+  .dtp-grid.slide-prev { animation: dtpSlideR 0.34s var(--ease-smooth, ease) both; }
+  @keyframes dtpSlideL { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  @keyframes dtpSlideR { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+  .dtp-day {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 400; line-height: 24px; color: var(--text);
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.3s var(--ease-bouncy, ease);
+  }
+  .dtp-day:hover { background: var(--dtp-fill); }
+  .dtp-day:active { transform: scale(0.88); }
+  .dtp-day.is-today { color: var(--accent); font-weight: 500; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .dtp-day.is-sel { background: var(--dtp-sel-bg); color: var(--dtp-sel-fg); font-weight: 500; animation: dtpPop 0.4s var(--ease-bouncy, ease); }
+  .dtp-day.is-today.is-sel { background: var(--accent); color: #fff; }
+  .dtp-day.is-focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .dtp-blank { width: 38px; height: 38px; }
+  @keyframes dtpPop { 0% { transform: scale(0.7); } 100% { transform: none; } }
+
+  /* Wheels (month/year and hour/minute) */
+  .dtp-wheels { display: flex; justify-content: center; gap: 4px; position: relative; height: 200px; margin: 6px 0 10px; }
+  .dtp-wheels::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 34px; transform: translateY(-50%);
+    border-radius: 9px; background: var(--dtp-fill); pointer-events: none;
+  }
+  .dtp-col {
+    position: relative; height: 200px; overflow-y: auto; scrollbar-width: none;
+    scroll-snap-type: y mandatory; overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+            mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+    perspective: 400px;
+  }
+  .dtp-col::-webkit-scrollbar { display: none; }
+  .dtp-col .pad { height: 83px; }
+  .dtp-item {
+    height: 34px; line-height: 34px; scroll-snap-align: center;
+    font-size: 20px; font-weight: 400; color: var(--text); text-align: center; padding: 0 12px;
+    cursor: pointer; white-space: nowrap; transform-origin: center; will-change: transform, opacity;
+  }
+  .dtp-col.months { width: 150px; } .dtp-col.months .dtp-item { text-align: right; }
+  .dtp-col.years { width: 90px; } .dtp-col.years .dtp-item { text-align: left; }
+  .dtp-col.hours { width: 64px; } .dtp-col.hours .dtp-item { text-align: right; }
+  .dtp-col.mins { width: 64px; } .dtp-col.mins .dtp-item { text-align: left; }
+  .dtp-colon { align-self: center; font-size: 20px; position: relative; z-index: 1; }
+  .dtp-my { animation: dtpFade 0.28s ease both; }
+  .dtp-body > .dtp-my:first-child { margin-top: 10px; }
+  @keyframes dtpFade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* Time row (kit "Time Picker Inline": 296 x 52, Time label 17 regular) */
+  .dtp-sep { height: 0.5px; background: var(--dtp-sep); }
+  .dtp-time-row { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .dtp-time-label { font-size: 17px; line-height: 22px; }
+  .dtp-time-ctrl { display: flex; align-items: center; gap: 6px; }
+  .dtp-tpill {
+    height: 36px; min-width: 74px; padding: 0 11px; border-radius: 999px;
+    background: var(--dtp-fill); color: var(--text);
+    font-size: 17px; font-weight: 400; font-variant-numeric: tabular-nums;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: color 0.18s ease, transform 0.12s var(--ease-press, ease);
+  }
+  .dtp-tpill:active { transform: scale(0.95); }
+  .dtp-tpill.is-open { color: var(--accent); }
+  .dtp-tpill.add { color: var(--accent); font-size: 15px; font-weight: 500; }
+  .dtp-ampm {
+    position: relative; display: inline-flex; padding: 4px 6px; height: 36px; border-radius: 999px;
+    background: var(--dtp-fill);
+  }
+  .dtp-ampm .thumb {
+    position: absolute; top: 4px; left: 6px; width: 44px; height: 28px; border-radius: 999px;
+    background: var(--dtp-thumb); box-shadow: 0 2px 20px rgba(0,0,0,0.06), 0 0.5px 2px rgba(0,0,0,0.10);
+    transition: transform 0.42s var(--ease-bouncy, ease);
+  }
+  .dtp-ampm.pm .thumb { transform: translateX(44px); }
+  .dtp-ampm button {
+    position: relative; z-index: 1; width: 44px; height: 28px;
+    font-size: 14px; font-weight: 500; line-height: 18px; color: var(--text);
+  }
+  .dtp-ampm button.on { font-weight: 600; }
+  .dtp-trm {
+    width: 22px; height: 22px; border-radius: 50%; color: var(--text-subtle); font-size: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .dtp-trm:hover { background: var(--dtp-fill); color: var(--text); }
+  .dtp-twheel { overflow: hidden; animation: dtpFade 0.28s ease both; }
+
+  /* =================== CALENDAR PAGE (kit header + day numbers) =================== */
+  .calendar-header { padding: 14px 16px 12px 18px; }
+  .calendar-month.dtp-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 26px; padding: 4px 8px; margin-left: -8px; }
+  .calendar-month.dtp-title .dtp-chev svg.sf { width: 15px; height: 15px; }
+  .calendar-month.dtp-title.is-open { color: var(--accent); }
+  .calendar-month.dtp-title.is-open .dtp-chev { transform: rotate(90deg); }
+  .calendar-nav { gap: 2px; }
+  .calendar-nav .cal-nav-btn {
+    width: 34px; height: 34px; border-radius: 50%; color: var(--text);
+    transition: background-color 0.15s, transform 0.12s var(--ease-press, ease);
+  }
+  .calendar-nav .cal-nav-btn:hover { background: var(--dtp-fill); color: var(--text); }
+  .calendar-nav .cal-nav-btn:active { transform: scale(0.88); }
+  .calendar-nav .cal-nav-btn svg.sf { width: 18px; height: 18px; stroke-width: 2.4; }
+  .calendar-nav .cal-today-btn {
+    height: 30px; padding: 0 14px; margin-right: 6px; border-radius: 999px;
+    background: var(--dtp-fill); color: var(--accent);
+    font-family: var(--font-body); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none;
+    box-shadow: none;
+  }
+  .calendar-nav .cal-today-btn:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .cal-weekday {
+    background: transparent; font-family: var(--font-body);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
+    color: var(--dtp-label2); padding: 8px 6px;
+  }
+  .cal-day-number {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px;
+    font-family: var(--font-body); font-size: 14px; font-weight: 400; line-height: 1;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .cal-day:hover .cal-day-number { background: var(--dtp-fill); }
+  .cal-day.today .cal-day-number { width: auto; height: 26px; min-width: 26px; border-radius: 13px; background: var(--accent); color: #fff; font-weight: 600; }
+  .cal-day.other-month .cal-day-number { color: var(--text-subtle); }
+  .cal-task-time { font-size: 10px; font-weight: 600; margin-right: 4px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .cal-task.overdue .cal-task-time { color: inherit; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dtp, .dtp.closing, .dtp-grid.slide-next, .dtp-grid.slide-prev, .dtp-day.is-sel, .dtp-my, .dtp-twheel { animation: none !important; }
+  }
 </style>
 </head>
 <body data-theme="light">
@@ -3789,8 +4012,10 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Due Date</label>
-          <input type="date" class="form-input" id="task-due">
+          <label class="form-label">Due</label>
+          <input type="hidden" id="task-due">
+          <input type="hidden" id="task-due-time">
+          <div class="dt-field" id="task-due-field"></div>
         </div>
       </div>
 
@@ -4145,7 +4370,14 @@ function formatDate(dateStr) {
 
 function isOverdue(task) {
   if (!task.due || task.status === 'done' || task.archived) return false;
-  return task.due < todayStr();
+  const today = todayStr();
+  if (task.due < today) return true;
+  if (task.due === today && task.dueTime) {
+    const [h, m] = task.dueTime.split(':').map(Number);
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes() >= h * 60 + m;
+  }
+  return false;
 }
 function isToday(task) { return task.due === todayStr() && !task.archived; }
 function isArchived(task) { return !!task.archived; }
@@ -4924,7 +5156,7 @@ function renderDashboard() {
                 <span class="color-dot" style="background:${proj.color}"></span>
                 <span class="focus-item-title">${escape(t.title)}</span>
                 <span class="badge ${t.priority || 'med'}">${t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : 'Med'}</span>
-                <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size:11px; color:${overdue ? 'var(--danger)' : 'var(--text-subtle)'};">${t.due ? formatDate(t.due) : ''}</span>
+                <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size:11px; color:${overdue ? 'var(--danger)' : 'var(--text-subtle)'};">${t.due ? formatDue(t) : ''}</span>
               </div>
             `;
           }).join('')}
@@ -5075,7 +5307,7 @@ function renderCard(t) {
       <div class="card-project"><span class="color-dot" style="background:${proj.color}; display:inline-block; margin-right:5px;"></span>${escape(proj.name)}</div>
       <div class="card-title">${escape(t.title)}</div>
       <div class="card-meta">
-        ${t.due ? `<span class="card-meta-item ${overdue ? 'overdue' : ''}">◷ ${formatDate(t.due)}</span>` : ''}
+        ${t.due ? `<span class="card-meta-item ${overdue ? 'overdue' : ''}">◷ ${formatDue(t)}</span>` : ''}
         ${t.recurring ? `<span class="card-meta-item card-recurring">↻ ${t.recurring}</span>` : ''}
         ${subtasks.length > 0 ? `<span class="card-meta-item">▦ ${subDone}/${subtasks.length}</span>` : ''}
         ${t.timeTracked ? `<span class="card-meta-item">⧗ ${Math.floor(t.timeTracked/60)}h${t.timeTracked%60}m</span>` : ''}
@@ -5142,7 +5374,7 @@ function renderList() {
   const tasks = filteredTasks().slice().sort((a, b) => {
     if (a.status === 'done' && b.status !== 'done') return 1;
     if (b.status === 'done' && a.status !== 'done') return -1;
-    if (a.due && b.due) return a.due.localeCompare(b.due);
+    if (a.due && b.due) return a.due.localeCompare(b.due) || (a.dueTime || '99').localeCompare(b.dueTime || '99');
     if (a.due) return -1;
     if (b.due) return 1;
     return 0;
@@ -5176,7 +5408,7 @@ function renderList() {
             </div>
             <div><span class="badge ${t.priority || 'med'}">${(t.priority || 'med') === 'med' ? 'Medium' : (t.priority || 'med').charAt(0).toUpperCase()+(t.priority || 'med').slice(1)}</span></div>
             <div><span class="status-pill status-${t.status}"><span class="dot"></span>${t.status === 'progress' ? 'In Progress' : t.status === 'todo' ? 'To Do' : 'Done'}</span></div>
-            <div class="date-cell ${overdue ? 'overdue' : ''}">${t.due ? formatDate(t.due) : '—'}</div>
+            <div class="date-cell ${overdue ? 'overdue' : ''}">${t.due ? formatDue(t) : '—'}</div>
             <div><button class="row-action" data-edit="${t.id}">✎</button></div>
           </div>
         `;
@@ -5231,6 +5463,7 @@ function renderCalendar() {
       tasksByDate[t.due].push(t);
     }
   });
+  Object.values(tasksByDate).forEach(list => list.sort((a, b) => (a.dueTime || '').localeCompare(b.dueTime || '')));
 
   const weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const today = todayStr();
@@ -5247,8 +5480,8 @@ function renderCalendar() {
       <div class="cal-day ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'today' : ''}" data-cal-date="${ds}">
         <div class="cal-day-number">${d.getDate()}</div>
         ${dayTasks.slice(0, 3).map(t => `
-          <div class="cal-task priority-${t.priority || 'med'} ${t.status === 'done' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}" data-task-id="${t.id}" title="${escape(t.title)}">
-            ${escape(t.title)}
+          <div class="cal-task priority-${t.priority || 'med'} ${t.status === 'done' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}" data-task-id="${t.id}" title="${escape(t.title)}${t.dueTime ? ' · ' + formatTime(t.dueTime) : ''}">
+            ${t.dueTime ? `<span class="cal-task-time">${formatTimeShort(t.dueTime)}</span>` : ''}${escape(t.title)}
           </div>
         `).join('')}
         ${dayTasks.length > 3 ? `<div class="cal-more">+${dayTasks.length - 3} more</div>` : ''}
@@ -5259,11 +5492,11 @@ function renderCalendar() {
   return `
     <div class="calendar-wrap">
       <div class="calendar-header">
-        <div class="calendar-month">${monthName}</div>
+        <button class="calendar-month dtp-title" id="cal-month-btn" aria-label="Choose month">${monthName}<span class="dtp-chev">${FLUX_ICONS['chevron-right']}</span></button>
         <div class="calendar-nav">
           <button class="cal-today-btn" id="cal-today">Today</button>
-          <button class="cal-nav-btn" id="cal-prev">${FLUX_ICONS["chevron-left"]}</button>
-          <button class="cal-nav-btn" id="cal-next">${FLUX_ICONS["chevron-right"]}</button>
+          <button class="cal-nav-btn" id="cal-prev" aria-label="Previous month">${FLUX_ICONS["chevron-left"]}</button>
+          <button class="cal-nav-btn" id="cal-next" aria-label="Next month">${FLUX_ICONS["chevron-right"]}</button>
         </div>
       </div>
       <div class="calendar-grid">
@@ -5287,6 +5520,7 @@ function attachCalendarEvents() {
     calendarDate = new Date();
     render();
   });
+  document.getElementById('cal-month-btn').addEventListener('click', e => openCalendarMonthPicker(e.currentTarget));
   document.querySelectorAll('[data-cal-date]').forEach(cell => {
     cell.addEventListener('click', e => {
       if (e.target.closest('[data-task-id]')) return;
@@ -5340,7 +5574,7 @@ function renderTaskDetail(taskId) {
         <div class="detail-meta-row">
           <span class="status-pill status-${t.status}"><span class="dot"></span>${statusLabel}</span>
           <span class="badge ${t.priority || 'med'}">${priorityLabel} Priority</span>
-          ${t.due ? `<span class="detail-meta-item ${overdue ? 'overdue' : ''}">${FLUX_ICONS.calendar} Due ${formatDate(t.due)}</span>` : ''}
+          ${t.due ? `<span class="detail-meta-item ${overdue ? 'overdue' : ''}">${FLUX_ICONS.calendar} Due ${formatDue(t)}</span>` : ''}
           ${pomTime ? `<span class="detail-meta-item">${FLUX_ICONS.timer} ${Math.floor(pomTime/60)}h ${pomTime%60}m tracked</span>` : ''}
           ${subs.length > 0 ? `<span class="detail-meta-item">▦ ${subDone}/${subs.length} subtasks</span>` : ''}
         </div>
@@ -5962,7 +6196,7 @@ function renderWeeklyReview() {
                   <span class="color-dot" style="background:${proj.color}"></span>
                   <span class="focus-item-title">${escape(t.title)}</span>
                   <span class="badge ${t.priority || 'med'}">${t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : 'Med'}</span>
-                  <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${od ? 'var(--danger)' : 'var(--text-subtle)'};">${formatDate(t.due)}</span>
+                  <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${od ? 'var(--danger)' : 'var(--text-subtle)'};">${formatDue(t)}</span>
                 </div>
               `;
             }).join('')}
@@ -6132,7 +6366,7 @@ function renderAtRiskPage() {
               <span class="color-dot" style="background:${proj.color}"></span>
               <span class="focus-item-title">${escape(t.title)}</span>
               <span class="badge ${t.priority || 'med'}">${t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : 'Med'}</span>
-              <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${color};">${formatDate(t.due)}</span>
+              <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${color};">${formatDue(t)}</span>
               <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 10px; color: var(--text-subtle); font-weight: 600; ">${escape(proj.name)}</span>
             </div>
           `;
@@ -6229,7 +6463,7 @@ function renderInProgressPage() {
                 <span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${isOld ? 'var(--warning)' : 'var(--text-muted)'};">
                   ${formatDuration(duration)}${isOld ? ' · stale' : ''}
                 </span>
-                ${t.due ? `<span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${overdue ? 'var(--danger)' : 'var(--text-subtle)'};">due ${formatDate(t.due)}</span>` : ''}
+                ${t.due ? `<span style="font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 11px; color: ${overdue ? 'var(--danger)' : 'var(--text-subtle)'};">due ${formatDue(t)}</span>` : ''}
               </div>
             `;
           }).join('')}
@@ -6590,6 +6824,8 @@ function openTaskModal(taskId, prefillDate) {
   document.getElementById('task-status').value = t ? t.status : 'todo';
   document.getElementById('task-priority').value = t ? (t.priority || 'med') : 'med';
   document.getElementById('task-due').value = t ? (t.due || '') : (prefillDate || '');
+  document.getElementById('task-due-time').value = t && t.due ? (t.dueTime || '') : '';
+  renderDueField();
   document.getElementById('task-notes').value = t ? (t.notes || '') : '';
   document.getElementById('task-recurring').value = t ? (t.recurring || '') : '';
 
@@ -6619,6 +6855,7 @@ function openTaskModal(taskId, prefillDate) {
 }
 
 function closeTaskModal() {
+  if (typeof DTP !== 'undefined') DTP.close(true);
   document.getElementById('task-modal').classList.remove('active');
   editingTaskId = null;
 }
@@ -6676,6 +6913,7 @@ function saveTask() {
     status: document.getElementById('task-status').value,
     priority: document.getElementById('task-priority').value,
     due: document.getElementById('task-due').value || null,
+    dueTime: (document.getElementById('task-due').value && document.getElementById('task-due-time').value) || null,
     notes: document.getElementById('task-notes').value.trim(),
     recurring: document.getElementById('task-recurring').value,
     tags: [...pendingTags],
@@ -6687,6 +6925,7 @@ function saveTask() {
     const wasCompleted = t.status === 'done';
     const oldStatus = t.status;
     Object.assign(t, data);
+    if (!t.dueTime) delete t.dueTime;
     if (oldStatus !== data.status) logStatusChange(t, data.status);
     if (data.status === 'done' && !wasCompleted) {
       t.completedAt = new Date().toISOString();
@@ -6701,6 +6940,7 @@ function saveTask() {
       createdAt: new Date().toISOString(),
       statusHistory: [{ status: data.status, at: new Date().toISOString() }]
     };
+    if (!newTask.dueTime) delete newTask.dueTime;
     if (data.status === 'done') newTask.completedAt = new Date().toISOString();
     state.tasks.push(newTask);
     if (newTask.status === 'done') handleRecurringCompletion(newTask);
@@ -6870,6 +7110,13 @@ function checkDueNotifications() {
     if (t.archived || t.status === 'done') return;
     const key = `${t.id}:${today}`;
     if (notifiedToday.has(key)) return;
+    if (t.dueTime && t.due === today) {
+      if (isOverdue(t)) {
+        notify('Due now: ' + t.title, formatTime(t.dueTime) + ' · ' + getProject(t.projectId).name);
+        notifiedToday.add(key);
+      }
+      return;
+    }
     if (isOverdue(t)) {
       notify('Overdue: ' + t.title, 'This task is past due');
       notifiedToday.add(key);
@@ -6904,7 +7151,7 @@ function handleSearch(query) {
         return `
           <div class="search-result-item" data-result-id="${t.id}">
             <div class="search-result-title">${escape(t.title)}</div>
-            <div class="search-result-meta">${escape(proj.name)} · ${t.status === 'done' ? 'Done' : t.status === 'progress' ? 'In Progress' : 'To Do'}${t.due ? ' · ' + formatDate(t.due) : ''}</div>
+            <div class="search-result-meta">${escape(proj.name)} · ${t.status === 'done' ? 'Done' : t.status === 'progress' ? 'In Progress' : 'To Do'}${t.due ? ' · ' + formatDue(t) : ''}</div>
           </div>
         `;
       }).join('');
@@ -6987,6 +7234,397 @@ function importData(file) {
     }
   };
   reader.readAsText(file);
+}
+
+// =================== DATE & TIME PICKER (Apple iOS 27 kit: Compact Picker) ===================
+// One popover used by the task sheet (date + optional time) and the Calendar page (month/year jump).
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function parseYMD(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function ymd(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+function formatTime(hhmm) {
+  if (!hhmm) return '';
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+function formatDue(t) {
+  if (!t || !t.due) return '';
+  return formatDate(t.due) + (t.dueTime ? ', ' + formatTime(t.dueTime) : '');
+}
+function formatTimeShort(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${(h % 12) || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'a' : 'p'}`;
+}
+function dueMinutes(t) { if (!t.dueTime) return null; const [h, m] = t.dueTime.split(':').map(Number); return h * 60 + m; }
+
+const DTP = (() => {
+  let el = null, opts = null, anchor = null;
+  let selDate = null, selTime = null;      // 'YYYY-MM-DD' / 'HH:MM' (24h)
+  let viewY, viewM, myOpen = false, wheelOpen = false, focusDate = null;
+  let swallowClick = false;
+
+  const ICON = n => (window.FLUX_ICONS && FLUX_ICONS[n]) || '';
+
+  function emit() { if (opts && opts.onChange) opts.onChange({ date: selDate, time: selTime }); }
+
+  function open(o) {
+    if (el) close(true);
+    opts = o; anchor = o.anchor;
+    selDate = o.date || null;
+    selTime = o.time || null;
+    const base = selDate ? parseYMD(selDate) : (o.month || new Date());
+    viewY = base.getFullYear(); viewM = base.getMonth();
+    myOpen = o.mode === 'month'; wheelOpen = !!o.openTime && !!selDate;
+    focusDate = null;
+    if (o.openTime && selDate && !selTime) { selTime = '09:00'; emit(); }
+    el = document.createElement('div');
+    el.className = 'dtp' + (myOpen ? ' my-open' : '');
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', o.mode === 'month' ? 'Choose month' : 'Choose date and time');
+    el.tabIndex = -1;
+    document.body.appendChild(el);
+    draw();
+    place();
+    el.focus({ preventScroll: true });
+    anchor && anchor.classList.add('is-open');
+    document.addEventListener('pointerdown', onOutside, true);
+    document.addEventListener('click', onSwallow, true);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', place);
+    document.addEventListener('scroll', onScrollAway, true);
+  }
+
+  function close(immediate) {
+    if (!el) return;
+    const node = el; el = null;
+    anchor && anchor.classList.remove('is-open');
+    document.removeEventListener('pointerdown', onOutside, true);
+    document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', place);
+    document.removeEventListener('scroll', onScrollAway, true);
+    setTimeout(() => document.removeEventListener('click', onSwallow, true), 0);
+    const done = opts && opts.onClose; opts = null; anchor = null;
+    if (immediate) node.remove();
+    else { node.classList.add('closing'); setTimeout(() => node.remove(), 170); }
+    if (done) done();
+  }
+
+  function onOutside(e) {
+    if (!el) return;
+    if (el.contains(e.target)) return;
+    if (anchor && anchor.contains(e.target)) { swallowClick = true; close(); return; }
+    swallowClick = true;   // first click outside only dismisses the popover, like iOS
+    close();
+  }
+  function onSwallow(e) { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }
+  function onScrollAway(e) { if (el && !el.contains(e.target)) place(); }
+
+  function onKey(e) {
+    if (!el) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); if (anchor) anchor.focus(); return; }
+    // Keep single-key app shortcuts (N, T, D...) from firing behind the popover
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') e.stopImmediatePropagation();
+    if (myOpen || e.target.closest && e.target.closest('.dtp-col')) return;
+    if (opts.mode === 'month') return;
+    const nav = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (nav[e.key] !== undefined) {
+      e.preventDefault(); e.stopPropagation();
+      const base = focusDate || selDate || ymd(viewY, viewM, 1);
+      const d = parseYMD(base); d.setDate(d.getDate() + nav[e.key]);
+      focusDate = ymd(d.getFullYear(), d.getMonth(), d.getDate());
+      const dir = (d.getFullYear() * 12 + d.getMonth()) - (viewY * 12 + viewM);
+      viewY = d.getFullYear(); viewM = d.getMonth();
+      draw(dir > 0 ? 'next' : dir < 0 ? 'prev' : '');
+    } else if (e.key === 'PageUp' || e.key === 'PageDown') {
+      e.preventDefault(); e.stopPropagation(); step(e.key === 'PageDown' ? 1 : -1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target.tagName === 'BUTTON' && !e.target.classList.contains('dtp-day')) return;
+      e.preventDefault(); e.stopPropagation();
+      const target = e.target.dataset && e.target.dataset.dtpDay ? e.target.dataset.dtpDay : focusDate;
+      if (target) { pick(target); }
+      close(); if (anchor) anchor.focus();
+    }
+  }
+
+  function step(n) {
+    const d = new Date(viewY, viewM + n, 1);
+    viewY = d.getFullYear(); viewM = d.getMonth();
+    draw(n > 0 ? 'next' : 'prev');
+  }
+
+  function pick(ds) {
+    selDate = ds; focusDate = null;
+    const d = parseYMD(ds);
+    const moved = d.getFullYear() !== viewY || d.getMonth() !== viewM;
+    viewY = d.getFullYear(); viewM = d.getMonth();
+    emit();
+    draw(moved ? 'next' : '');
+  }
+
+  // ---------- rendering ----------
+  function draw(slide) {
+    if (!el) return;
+    const monthMode = opts.mode === 'month';
+    el.classList.toggle('my-open', myOpen);
+    el.innerHTML = `${monthMode ? '' : `
+      <div class="dtp-head">
+        <button class="dtp-title" data-dtp="title" aria-expanded="${myOpen}">${MONTHS[viewM]} ${viewY}<span class="dtp-chev">${ICON('chevron-right')}</span></button>
+        <div class="dtp-arrows">
+          <button class="dtp-arrow" data-dtp="prev" aria-label="Previous month">${ICON('chevron-left')}</button>
+          <button class="dtp-arrow" data-dtp="next" aria-label="Next month">${ICON('chevron-right')}</button>
+        </div>
+      </div>`}
+      <div class="dtp-body">${myOpen ? monthYearHTML() : gridHTML(slide)}</div>
+      ${monthMode || myOpen ? '' : timeHTML()}
+    `;
+    bind();
+    if (myOpen) initWheels(el.querySelector('.dtp-my'));
+    if (wheelOpen && !myOpen) initWheels(el.querySelector('.dtp-twheel'));
+  }
+
+  function gridHTML(slide) {
+    const first = new Date(viewY, viewM, 1);
+    const days = new Date(viewY, viewM + 1, 0).getDate();
+    const offset = (first.getDay() - WEEK_START + 7) % 7;
+    const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const week = Array.from({ length: 7 }, (_, i) => names[(i + WEEK_START) % 7]);
+    const today = todayStr();
+    let cells = '';
+    for (let i = 0; i < offset; i++) cells += '<span class="dtp-blank"></span>';
+    for (let d = 1; d <= days; d++) {
+      const ds = ymd(viewY, viewM, d);
+      const cls = ['dtp-day', ds === today ? 'is-today' : '', ds === selDate ? 'is-sel' : '', ds === focusDate ? 'is-focus' : ''].join(' ');
+      const label = new Date(viewY, viewM, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      cells += `<button class="${cls}" data-dtp-day="${ds}" aria-label="${label}"${ds === selDate ? ' aria-pressed="true"' : ''}>${d}</button>`;
+    }
+    return `<div class="dtp-week">${week.map(w => `<span>${w}</span>`).join('')}</div>
+            <div class="dtp-grid${slide ? ' slide-' + slide : ''}">${cells}</div>`;
+  }
+
+  function monthYearHTML() {
+    const y0 = viewY - 50, years = Array.from({ length: 101 }, (_, i) => y0 + i);
+    return `<div class="dtp-wheels dtp-my">
+      ${colHTML('months', MONTHS, viewM)}
+      ${colHTML('years', years, years.indexOf(viewY), y0)}
+    </div>`;
+  }
+
+  function timeHTML() {
+    if (!opts.allowTime) return '';
+    let ctrl;
+    if (!selDate) {
+      ctrl = `<span class="dtp-time-label" style="color:var(--text-subtle);font-size:14px">Pick a date first</span>`;
+    } else if (!selTime) {
+      ctrl = `<button class="dtp-tpill add" data-dtp="addtime">Add Time</button>`;
+    } else {
+      const [h, m] = selTime.split(':').map(Number);
+      const pm = h >= 12;
+      ctrl = `<button class="dtp-tpill${wheelOpen ? ' is-open' : ''}" data-dtp="tpill" aria-expanded="${wheelOpen}">${(h % 12) || 12}:${String(m).padStart(2, '0')}</button>
+        <div class="dtp-ampm${pm ? ' pm' : ''}" role="radiogroup" aria-label="AM or PM">
+          <span class="thumb"></span>
+          <button class="${pm ? '' : 'on'}" data-dtp="am" role="radio" aria-checked="${!pm}">AM</button>
+          <button class="${pm ? 'on' : ''}" data-dtp="pm" role="radio" aria-checked="${pm}">PM</button>
+        </div>
+        <button class="dtp-trm" data-dtp="rmtime" title="Remove time" aria-label="Remove time">✕</button>`;
+    }
+    let wheel = '';
+    if (wheelOpen && selTime) {
+      const [h, m] = selTime.split(':').map(Number);
+      const hours = Array.from({ length: 12 }, (_, i) => i + 1);
+      const mins = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+      wheel = `<div class="dtp-twheel"><div class="dtp-wheels">
+          ${colHTML('hours', hours, ((h % 12) || 12) - 1)}<span class="dtp-colon">:</span>${colHTML('mins', mins, m)}
+        </div></div>`;
+    }
+    return `<div class="dtp-sep"></div>
+      <div class="dtp-time-row"><span class="dtp-time-label">Time</span><div class="dtp-time-ctrl">${ctrl}</div></div>${wheel}`;
+  }
+
+  function colHTML(kind, items, sel, base) {
+    return `<div class="dtp-col ${kind}" data-col="${kind}" data-sel="${sel}"${base !== undefined ? ` data-base="${base}"` : ''} tabindex="0" role="listbox">
+      <div class="pad"></div>${items.map((v, i) => `<div class="dtp-item" data-i="${i}" role="option"${i === sel ? ' aria-selected="true"' : ''}>${v}</div>`).join('')}<div class="pad"></div>
+    </div>`;
+  }
+
+  // ---------- wheels: scroll-snap columns with a light 3D roll ----------
+  function initWheels(host) {
+    if (!host) return;
+    host.querySelectorAll('.dtp-col').forEach(col => {
+      const H = 34;
+      col.scrollTop = (+col.dataset.sel) * H;
+      const items = [...col.querySelectorAll('.dtp-item')];
+      const paint = () => {
+        const mid = col.scrollTop + col.clientHeight / 2 - 83;
+        items.forEach((it, i) => {
+          const off = (i * H + H / 2 - mid) / H;
+          const a = Math.max(-3, Math.min(3, off));
+          it.style.transform = `rotateX(${(-a * 18).toFixed(1)}deg)`;
+          it.style.opacity = String(Math.max(0.25, 1 - Math.abs(a) * 0.28));
+        });
+      };
+      paint();
+      let t;
+      col.addEventListener('scroll', () => {
+        requestAnimationFrame(paint);
+        clearTimeout(t);
+        t = setTimeout(() => commit(col, Math.round(col.scrollTop / H)), 110);
+      }, { passive: true });
+      col.addEventListener('click', e => {
+        const it = e.target.closest('.dtp-item'); if (!it) return;
+        col.scrollTo({ top: (+it.dataset.i) * H, behavior: 'smooth' });
+      });
+      col.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault(); e.stopPropagation();
+        const i = Math.round(col.scrollTop / H) + (e.key === 'ArrowDown' ? 1 : -1);
+        col.scrollTo({ top: Math.max(0, Math.min(items.length - 1, i)) * H, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function commit(col, i) {
+    if (!el) return;
+    const kind = col.dataset.col;
+    if (+col.dataset.sel === i) return;
+    col.dataset.sel = i;
+    if (kind === 'months') viewM = i;
+    else if (kind === 'years') viewY = (+col.dataset.base) + i;
+    else if (kind === 'hours' || kind === 'mins') {
+      let [h, m] = selTime.split(':').map(Number);
+      const pm = h >= 12;
+      if (kind === 'hours') h = ((i + 1) % 12) + (pm ? 12 : 0);
+      else m = i;
+      selTime = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      emit();
+      const pill = el.querySelector('[data-dtp="tpill"]');
+      if (pill) pill.textContent = `${(h % 12) || 12}:${String(m).padStart(2, '0')}`;
+      return;
+    }
+    // month/year wheel: keep header live
+    const title = el.querySelector('[data-dtp="title"]') || anchor;
+    if (title && title.firstChild) title.firstChild.textContent = `${MONTHS[viewM]} ${viewY}`;
+    if (opts.mode === 'month' && opts.onMonth) opts.onMonth(new Date(viewY, viewM, 1));
+  }
+
+  function bind() {
+    el.querySelectorAll('[data-dtp-day]').forEach(b => b.addEventListener('click', () => {
+      pick(b.dataset.dtpDay);
+      if (opts.closeOnPick) close();
+    }));
+    const on = (k, fn) => { const b = el.querySelector(`[data-dtp="${k}"]`); if (b) b.addEventListener('click', fn); };
+    on('prev', () => step(-1));
+    on('next', () => step(1));
+    on('title', () => {
+      if (opts.mode === 'month') { close(); return; }
+      myOpen = !myOpen; wheelOpen = false; draw();
+    });
+    on('addtime', () => { selTime = '09:00'; wheelOpen = true; emit(); draw(); });
+    on('tpill', () => { wheelOpen = !wheelOpen; draw(); });
+    on('rmtime', () => { selTime = null; wheelOpen = false; emit(); draw(); });
+    const ampm = pm => () => {
+      let [h, m] = selTime.split(':').map(Number);
+      if (pm && h < 12) h += 12; if (!pm && h >= 12) h -= 12;
+      selTime = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      emit();
+      const seg = el.querySelector('.dtp-ampm');
+      seg.classList.toggle('pm', pm);
+      seg.querySelectorAll('button').forEach(b => { const isOn = (b.dataset.dtp === 'pm') === pm; b.classList.toggle('on', isOn); b.setAttribute('aria-checked', isOn); });
+    };
+    on('am', ampm(false));
+    on('pm', ampm(true));
+  }
+
+  // ---------- placement: below the anchor, flip above if needed, keep on screen ----------
+  function place() {
+    if (!el || !anchor) return;
+    const r = anchor.getBoundingClientRect();
+    const w = el.offsetWidth, h = el.offsetHeight, m = 8, vw = window.innerWidth, vh = window.innerHeight;
+    let left = Math.min(Math.max(m, r.left), vw - w - m);
+    let top = r.bottom + 6, origin = 'top';
+    if (top + h > vh - m && r.top - 6 - h >= m) { top = r.top - 6 - h; origin = 'bottom'; }
+    top = Math.max(m, Math.min(top, vh - h - m));
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+    el.style.setProperty('--dtp-origin', `${Math.max(0, r.left + r.width / 2 - left)}px ${origin}`);
+  }
+
+  function setAnchor(a) {
+    if (!el || !a) return;
+    anchor && anchor.classList.remove('is-open');
+    anchor = a; anchor.classList.add('is-open');
+    place();
+  }
+
+  return { open, close, setAnchor, isOpen: () => !!el };
+})();
+
+// ---------- Task sheet "Due" field ----------
+function renderDueField() {
+  const wrap = document.getElementById('task-due-field');
+  if (!wrap) return;
+  const date = document.getElementById('task-due').value;
+  const time = document.getElementById('task-due-time').value;
+  if (!date) {
+    wrap.innerHTML = `<button type="button" class="dt-pill is-empty" data-due-open="date">${FLUX_ICONS.calendar || ''}<span>Add date</span></button>`;
+  } else {
+    const d = parseYMD(date);
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    wrap.innerHTML = `
+      <button type="button" class="dt-pill" data-due-open="date" aria-label="Due date ${label}">${label}</button>
+      <button type="button" class="dt-pill${time ? '' : ' is-empty'}" data-due-open="time" aria-label="${time ? 'Due time ' + formatTime(time) : 'Add a time'}">${time ? formatTime(time) : 'Add time'}</button>
+      <button type="button" class="dt-clear" data-due-clear title="Clear date" aria-label="Clear due date">✕</button>`;
+  }
+  wrap.querySelectorAll('[data-due-open]').forEach(b => b.addEventListener('click', () => openDuePicker(b, b.dataset.dueOpen === 'time')));
+  const clr = wrap.querySelector('[data-due-clear]');
+  if (clr) clr.addEventListener('click', () => {
+    DTP.close();
+    document.getElementById('task-due').value = '';
+    document.getElementById('task-due-time').value = '';
+    renderDueField();
+  });
+}
+
+function openDuePicker(anchorBtn, openTime) {
+  if (DTP.isOpen()) { DTP.close(); return; }
+  const dueEl = document.getElementById('task-due');
+  const timeEl = document.getElementById('task-due-time');
+  if (openTime && !dueEl.value) dueEl.value = todayStr();
+  DTP.open({
+    anchor: anchorBtn,
+    date: dueEl.value || null,
+    time: timeEl.value || null,
+    allowTime: true,
+    openTime,
+    onChange: v => {
+      dueEl.value = v.date || '';
+      timeEl.value = v.date && v.time ? v.time : '';
+      // Refresh the pill labels without rebuilding (the popover stays anchored)
+      const wrap = document.getElementById('task-due-field');
+      const pills = wrap.querySelectorAll('.dt-pill');
+      if (pills.length === 2 && v.date) {
+        pills[0].textContent = parseYMD(v.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        pills[1].textContent = v.time ? formatTime(v.time) : 'Add time';
+        pills[1].classList.toggle('is-empty', !v.time);
+      } else {
+        // First date picked from "Add date": build the date + time pills and keep the popover on the date pill
+        renderDueField();
+        DTP.setAnchor(wrap.querySelector('[data-due-open="date"]'));
+      }
+    },
+    onClose: () => renderDueField()
+  });
+}
+
+// ---------- Calendar page: tap "December 2026 ›" to jump with the month/year wheels ----------
+function openCalendarMonthPicker(btn) {
+  if (DTP.isOpen()) { DTP.close(); return; }
+  DTP.open({
+    anchor: btn,
+    mode: 'month',
+    month: new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1),
+    onMonth: d => { calendarDate = d; },
+    onClose: () => render()
+  });
 }
 
 // =================== INIT ===================
@@ -7185,8 +7823,8 @@ async function init() {
     setTimeout(() => requestNotifPermission(), 2000);
   }
 
-  // Check for due tasks every 30 minutes
-  setInterval(checkDueNotifications, 30 * 60 * 1000);
+  // Check for due tasks every minute (timed tasks notify at their time)
+  setInterval(checkDueNotifications, 60 * 1000);
   setTimeout(checkDueNotifications, 5000);
 
   // Periodic sync check (if network backend)
