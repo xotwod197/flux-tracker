@@ -4395,6 +4395,12 @@ function isOverdue(task) {
 function isToday(task) { return task.due === todayStr() && !task.archived; }
 function isArchived(task) { return !!task.archived; }
 
+// New tasks go to the "Work" project unless you're inside a project view (falls back to the first project)
+function defaultProjectId() {
+  const work = state.projects.find(p => p.name.trim().toLowerCase() === 'work');
+  return (work || state.projects[0])?.id;
+}
+
 function getProject(id) {
   return state.projects.find(p => p.id === id) || { name: 'No project', color: '#999' };
 }
@@ -4588,7 +4594,7 @@ function parseQuickAdd(text) {
   }
 
   result.title = text.replace(/\s+/g, ' ').trim();
-  if (!result.projectId) result.projectId = state.projects[0]?.id;
+  if (!result.projectId) result.projectId = defaultProjectId();
   return result;
 }
 
@@ -6845,7 +6851,7 @@ function openTaskModal(taskId, prefillDate) {
   const psel = document.getElementById('task-project');
   psel.innerHTML = state.projects.map(p => `<option value="${p.id}">${escape(p.name)}</option>`).join('');
   const defaultProj = (t && t.projectId) ||
-    (state.projects.find(p => p.id === currentView) ? currentView : state.projects[0]?.id);
+    (state.projects.find(p => p.id === currentView) ? currentView : defaultProjectId());
   if (defaultProj) psel.value = defaultProj;
 
   pendingTags = t ? [...(t.tags || [])] : [];

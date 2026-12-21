@@ -101,6 +101,9 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
   - Previous version kept as `Flux-Tracker-PRE-PICKER.html` in `C:\My Apps\Flux`.
 - **Server fixes ported to the repo's generic `Start-Flux.ps1`**: 25 MB write cap, explicit
   UTF-8 (no BOM) read/write and UTF-8 request reader. Generic settings kept.
+- **New tasks default to the "Work" project** (task sheet and quick add) via `defaultProjectId()`
+  — matches a project named "Work" (any case), falls back to the first project. Inside a
+  project view, new tasks still go to that project.
 - **Sidebar fixed in place** on desktop widths (>768px): the motion layer had set
   `.sidebar { position: relative }`, which cancelled the original sticky sidebar so it scrolled
   away with the page. Now sticky + full height like the top bar; only the open view scrolls
