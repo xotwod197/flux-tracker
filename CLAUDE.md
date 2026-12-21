@@ -101,6 +101,11 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
   - Previous version kept as `Flux-Tracker-PRE-PICKER.html` in `C:\My Apps\Flux`.
 - **Server fixes ported to the repo's generic `Start-Flux.ps1`**: 25 MB write cap, explicit
   UTF-8 (no BOM) read/write and UTF-8 request reader. Generic settings kept.
+- **Sidebar fixed in place** on desktop widths (>768px): the motion layer had set
+  `.sidebar { position: relative }`, which cancelled the original sticky sidebar so it scrolled
+  away with the page. Now sticky + full height like the top bar; only the open view scrolls
+  (sidebar scrolls internally, scrollbar hidden, only if its own content is taller than the window).
+  Phones/narrow (<=768px) keep the stacked layout.
 - `C:\My Apps\Flux\Flux-AutoLaunch.vbs` updated to the repo's universal version (finds the PWA
   from Chrome or Edge); old one kept as `Flux-AutoLaunch-OLD.vbs`.
 
