@@ -44,7 +44,8 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 - **Live install:** `C:\My Apps\Flux\` — this is what actually runs. Older versions kept beside it as
   `Flux-Tracker-BEFORE-TERMINAL.html`, `Flux-Tracker-TERMINAL.html`, `Flux-Tracker-IOS.html`,
   `Flux-Tracker-PRE-PICKER.html` (macOS look before the date/time picker),
-  `Flux-Tracker-PRE-MENUS.html` (before the Apple menus/alerts update).
+  `Flux-Tracker-PRE-MENUS.html` (before the Apple menus/alerts update),
+  `Flux-Tracker-PRE-CALENDAR.html` (before the calendar day/month panels).
 - **Git clone:** `C:\Users\rherrera\github\flux-tracker\` — kept separate from the install.
 - **Workflow:** edit/test in `C:\My Apps\Flux\Flux-Tracker.html` → copy it into the clone →
   `git add -A; git commit; git push` with the git CLI.
@@ -71,8 +72,9 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
   and AM/PM segmented control (white thumb, #636366 in dark). Use it for any new pickers.
 - No native browser date/time inputs and no `prompt()`/`confirm()`/`alert()` — use the in-app
   picker, `appAlert()` / `appConfirmDelete()` for dialogs, and the Apple pop-up menus for lists.
-- **Main use: half a monitor (~960px wide)**, rarely full screen. Design and test at ~960x1040
-  first, then check full screen. (Narrow <=768px is the stacked phone layout.)
+- **Main use: half a monitor — his Flux window is about 1264 x 1351px** (half of a 2560-wide
+  screen), rarely full screen. Design and test at ~1264x1351 first, also check ~960px wide
+  and full screen. (Narrow <=768px is the stacked phone layout.)
 - Menus copy the kit's iPad menu: glass panel, 24-32px corners, 8px padding, 38px rows, 15px
   text, checkmark column, pill hover highlight, 1px separators, section titles. Alerts: glass
   card ~300px, 32px corners, 17px semibold title, 14px message, capsule buttons (Cancel gray,
@@ -109,6 +111,17 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
   - Previous version kept as `Flux-Tracker-PRE-PICKER.html` in `C:\My Apps\Flux`.
 - **Server fixes ported to the repo's generic `Start-Flux.ps1`**: 25 MB write cap, explicit
   UTF-8 (no BOM) read/write and UTF-8 request reader. Generic settings kept.
+- **Calendar page: day agenda + month list under the grid** (the space below was empty):
+  - Single click a day = select it (black circle; today = blue). Double-click = New Task on
+    that day (was single click). Arrow keys move the selection; Enter = new task.
+  - Left panel: the selected day — tasks due that day (all-day first, then by time), check
+    circle to complete, project color bar, time / priority; "+" adds a task on that day.
+    When today is selected it also lists Overdue tasks.
+  - Right panel: the month — segmented To Do / Done. To Do = open tasks due this month,
+    grouped by day (overdue days in red). Done = tasks completed this month (including
+    auto-archived), newest first. Clicking a day header selects that day.
+  - Panels sit side by side when there's room (>= ~700px content), stacked otherwise.
+    Both follow the view's project/tag filter.
 - **Apple alerts** replace the browser's confirm/alert boxes: delete task (detail page), delete
   project (says how many tasks go with it), Import JSON (bad file / replace-all confirm).
 - **Apple pop-up menus** replace Chrome's native dropdown lists for every `select.form-select`

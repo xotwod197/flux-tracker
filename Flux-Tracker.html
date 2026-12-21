@@ -3970,6 +3970,90 @@
   .detail-focus-btn { display: inline-flex; align-items: center; gap: 6px; }
   .detail-focus-btn svg.sf { width: 15px; height: 15px; }
 
+
+  /* =================== CALENDAR: selected day + agenda / month panels =================== */
+  .cal-day { outline: none; }
+  .cal-day.selected { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .cal-day.selected .cal-day-number { background: var(--dtp-sel-bg); color: var(--dtp-sel-fg); font-weight: 600; }
+  .cal-day.today .cal-day-number { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+  .cal-day.today.selected .cal-day-number { background: var(--accent); color: #fff; }
+  .cal-day:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .cal-day .cal-day-number { transition: background-color 0.2s ease, color 0.2s ease, transform 0.35s var(--ease-bouncy, ease); }
+  .cal-day.selected .cal-day-number { animation: dtpPop 0.38s var(--ease-bouncy, ease); }
+  .cal-more { font-weight: 600; }
+
+  .cal-panels { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  @media (min-width: 769px) {
+    .cal-panels { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+  }
+  .cal-panel {
+    background: var(--bg-elev);
+    border-radius: 12px;
+    box-shadow: 0 0 0 0.5px var(--separator), 0 1px 3px rgba(0,0,0,0.05);
+    padding: 14px 10px 10px;
+    min-width: 0;
+  }
+  [data-theme="dark"] .cal-panel { background-color: #2B2B2D; }
+  .cal-panel.swap { animation: dtpFade 0.26s ease both; }
+  .cal-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 0 6px 10px; }
+  .cal-panel-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 22px; }
+  .cal-panel-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .cal-add-btn {
+    flex: none; width: 30px; height: 30px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--dtp-fill); color: var(--accent);
+    transition: transform 0.12s var(--ease-press, ease), background-color 0.15s;
+  }
+  .cal-add-btn:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .cal-add-btn:active { transform: scale(0.9); }
+  .cal-add-btn svg.sf { width: 15px; height: 15px; stroke-width: 2.4; }
+  .cal-month-seg { flex: none; width: 150px; height: 28px; }
+  .cal-month-seg button { font-size: 12px; }
+
+  .ag-list { display: flex; flex-direction: column; }
+  .ag-row {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 6px 8px; border-radius: 10px;
+    cursor: pointer; transition: background-color 0.15s ease;
+  }
+  .ag-row:hover { background: var(--dtp-fill); }
+  .ag-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .ag-check {
+    flex: none; width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong); color: #fff; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.3s var(--ease-bouncy, ease);
+  }
+  .ag-check:hover { border-color: var(--accent); }
+  .ag-check:active { transform: scale(0.85); }
+  .ag-check.checked { background: var(--accent); border-color: var(--accent); }
+  .ag-bar { flex: none; width: 4px; align-self: stretch; border-radius: 2px; margin: 2px 0; }
+  .ag-main { flex: 1; min-width: 0; }
+  .ag-title { font-size: 14px; font-weight: 500; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-rec { color: var(--accent); font-size: 11px; }
+  .ag-meta { font-size: 12px; color: var(--text-muted); line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .ag-when { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ag-pri { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; }
+  .ag-pri.high { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .ag-pri.low { color: var(--success); background: color-mix(in srgb, var(--success) 14%, transparent); }
+  .ag-row.done .ag-title { text-decoration: line-through; color: var(--text-subtle); }
+  .ag-row.done .ag-bar { opacity: 0.4; }
+  .ag-row.overdue .ag-when { color: var(--danger); font-weight: 600; }
+  .ag-empty { padding: 18px 8px 22px; text-align: center; font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .ag-empty span { font-size: 12px; color: var(--text-subtle); }
+  .ag-section { padding: 12px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+  .ag-section.overdue { color: var(--danger); }
+  .ag-day {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-subtle); text-align: left;
+    border-radius: 8px; transition: color 0.15s;
+  }
+  .ag-day span { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ag-day:hover, .ag-day.is-sel { color: var(--accent); }
+  .ag-day.overdue { color: var(--danger); }
+  .cal-hint { text-align: center; font-size: 12px; color: var(--text-subtle); margin: 14px 0 4px; }
+
   /* =================== FIXED SIDEBAR =================== */
   /* The motion layer set .sidebar to position: relative, which let it scroll away with the page.
      Pin it like the top bar so only the open view scrolls. (Phones keep the stacked layout.) */
@@ -5617,28 +5701,31 @@ function attachListEvents() {
 }
 
 // --------- Calendar ---------
+// Click a day = select it (agenda below shows what's due). Double-click = new task on that day.
+let calSelected = null;          // 'YYYY-MM-DD'
+let calMonthTab = 'todo';        // month panel: 'todo' | 'done'
+
+function calMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+
 function renderCalendar() {
   const year = calendarDate.getFullYear();
   const month = calendarDate.getMonth();
   const monthName = calendarDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const today = todayStr();
+  const monthKey = calMonthKey(calendarDate);
+
+  // Keep the selected day inside the month being shown: today if it's this month, else the 1st
+  if (!calSelected || calSelected.slice(0, 7) !== monthKey) {
+    calSelected = today.slice(0, 7) === monthKey ? today : ymd(year, month, 1);
+  }
 
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
   const startOffset = (firstDay.getDay() - WEEK_START + 7) % 7;
   const totalCells = Math.ceil((startOffset + lastDay.getDate()) / 7) * 7;
 
-  const tasks = filteredTasks();
-  const tasksByDate = {};
-  tasks.forEach(t => {
-    if (t.due) {
-      if (!tasksByDate[t.due]) tasksByDate[t.due] = [];
-      tasksByDate[t.due].push(t);
-    }
-  });
-  Object.values(tasksByDate).forEach(list => list.sort((a, b) => (a.dueTime || '').localeCompare(b.dueTime || '')));
-
+  const tasksByDate = calTasksByDate();
   const weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const today = todayStr();
 
   let cells = '';
   for (let i = 0; i < totalCells; i++) {
@@ -5647,9 +5734,10 @@ function renderCalendar() {
     const isCurrentMonth = d.getMonth() === month;
     const isToday = ds === today;
     const dayTasks = tasksByDate[ds] || [];
+    const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
     cells += `
-      <div class="cal-day ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'today' : ''}" data-cal-date="${ds}">
+      <div class="cal-day ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'today' : ''} ${ds === calSelected ? 'selected' : ''}" data-cal-date="${ds}" role="gridcell" tabindex="${ds === calSelected ? 0 : -1}" aria-selected="${ds === calSelected}" aria-label="${label}${dayTasks.length ? ', ' + dayTasks.length + ' task' + (dayTasks.length === 1 ? '' : 's') : ''}">
         <div class="cal-day-number">${d.getDate()}</div>
         ${dayTasks.slice(0, 3).map(t => `
           <div class="cal-task priority-${t.priority || 'med'} ${t.status === 'done' ? 'done' : ''} ${isOverdue(t) ? 'overdue' : ''}" data-task-id="${t.id}" title="${escape(t.title)}${t.dueTime ? ' · ' + formatTime(t.dueTime) : ''}">
@@ -5671,12 +5759,184 @@ function renderCalendar() {
           <button class="cal-nav-btn" id="cal-next" aria-label="Next month">${FLUX_ICONS["chevron-right"]}</button>
         </div>
       </div>
-      <div class="calendar-grid">
+      <div class="calendar-grid" role="grid">
         ${weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('')}
         ${cells}
       </div>
     </div>
+    <div class="cal-panels">
+      <section class="cal-panel" id="cal-agenda" aria-live="polite">${renderCalAgenda()}</section>
+      <section class="cal-panel" id="cal-month-list">${renderCalMonthList()}</section>
+    </div>
+    <div class="cal-hint">Click a day to see what's due · Double-click a day to add a task</div>
   `;
+}
+
+function calTasksByDate() {
+  const map = {};
+  filteredTasks().forEach(t => {
+    if (!t.due) return;
+    (map[t.due] = map[t.due] || []).push(t);
+  });
+  Object.values(map).forEach(list => list.sort((a, b) => (a.dueTime || '').localeCompare(b.dueTime || '')));
+  return map;
+}
+
+function calAgendaRow(t, opts = {}) {
+  const proj = getProject(t.projectId);
+  const done = t.status === 'done';
+  const overdue = isOverdue(t);
+  const pr = t.priority || 'med';
+  const when = opts.when !== undefined ? opts.when
+    : (t.dueTime ? formatTime(t.dueTime) : 'All day');
+  return `
+    <div class="ag-row ${done ? 'done' : ''} ${overdue ? 'overdue' : ''}" data-ag-task="${t.id}" role="button" tabindex="0">
+      <button class="ag-check ${done ? 'checked' : ''}" data-ag-check="${t.id}" aria-label="${done ? 'Mark not done' : 'Mark done'}">${done ? '✓' : ''}</button>
+      <span class="ag-bar" style="background:${proj.color}"></span>
+      <div class="ag-main">
+        <div class="ag-title">${escape(t.title)}${t.recurring ? ' <span class="ag-rec">↻</span>' : ''}</div>
+        <div class="ag-meta">${escape(proj.name)}${t.status === 'progress' ? ' · In Progress' : ''}${t.subtasks && t.subtasks.length ? ` · ${t.subtasks.filter(s => s.done).length}/${t.subtasks.length}` : ''}</div>
+      </div>
+      <div class="ag-side">
+        <span class="ag-when">${when}</span>
+        ${!done && pr !== 'med' ? `<span class="ag-pri ${pr}">${pr === 'high' ? 'High' : 'Low'}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderCalAgenda() {
+  const ds = calSelected;
+  const d = parseYMD(ds);
+  const today = todayStr();
+  const tasks = (calTasksByDate()[ds] || []).slice()
+    .sort((a, b) => (a.status === 'done') - (b.status === 'done') || (a.dueTime || '').localeCompare(b.dueTime || ''));
+  const open = tasks.filter(t => t.status !== 'done');
+  const rel = ds === today ? 'Today' : formatDate(ds);
+  const overdueBefore = ds === today
+    ? filteredTasks().filter(t => t.due && t.due < today && t.status !== 'done' && !t.archived).sort((a, b) => a.due.localeCompare(b.due))
+    : [];
+  return `
+    <div class="cal-panel-head">
+      <div>
+        <div class="cal-panel-title">${d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+        <div class="cal-panel-sub">${/^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel + ' · ' : ''}${tasks.length ? `${open.length} open${tasks.length > open.length ? ` · ${tasks.length - open.length} done` : ''}` : 'Nothing due'}</div>
+      </div>
+      <button class="cal-add-btn" id="cal-add-day" title="New task on this day" aria-label="New task on this day">${FLUX_ICONS.plus}</button>
+    </div>
+    ${tasks.length ? `<div class="ag-list">${tasks.map(t => calAgendaRow(t)).join('')}</div>`
+      : `<div class="ag-empty">No tasks due this day.<br><span>Double-click a day or press + to add one.</span></div>`}
+    ${overdueBefore.length ? `
+      <div class="ag-section overdue">Overdue · ${overdueBefore.length}</div>
+      <div class="ag-list">${overdueBefore.map(t => calAgendaRow(t, { when: formatDue(t) })).join('')}</div>` : ''}
+  `;
+}
+
+function renderCalMonthList() {
+  const monthKey = calMonthKey(calendarDate);
+  const monthName = calendarDate.toLocaleDateString('en-US', { month: 'long' });
+  const all = filteredTasks();
+  const todo = all.filter(t => t.due && t.due.slice(0, 7) === monthKey && t.status !== 'done' && !t.archived)
+    .sort((a, b) => a.due.localeCompare(b.due) || (a.dueTime || '').localeCompare(b.dueTime || ''));
+  // Done = finished during this month (archived ones included, since older months auto-archive),
+  // limited to the same project/tag as the view you're in
+  const isProjectView = state.projects.some(p => p.id === currentView);
+  const done = state.tasks.filter(t => t.status === 'done' && t.completedAt
+      && calMonthKey(new Date(t.completedAt)) === monthKey
+      && (!isProjectView || t.projectId === currentView)
+      && (!currentTagFilter || (t.tags || []).includes(currentTagFilter)))
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  const list = calMonthTab === 'done' ? done : todo;
+
+  // Group by day
+  const groups = [];
+  list.forEach(t => {
+    const localKey = calMonthTab === 'done' ? dateStr(new Date(t.completedAt)) : t.due;
+    let g = groups[groups.length - 1];
+    if (!g || g.key !== localKey) groups.push(g = { key: localKey, items: [] });
+    g.items.push(t);
+  });
+  const today = todayStr();
+  const dayHead = k => {
+    const d = parseYMD(k);
+    const rel = k === today ? 'Today' : formatDate(k);
+    return `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}${/^(Today|Tomorrow|Yesterday)$/.test(rel) ? ' · ' + rel : ''}`;
+  };
+
+  return `
+    <div class="cal-panel-head">
+      <div>
+        <div class="cal-panel-title">${monthName}</div>
+        <div class="cal-panel-sub">${todo.length} to do · ${done.length} done</div>
+      </div>
+      <div class="am-seg cal-month-seg" role="radiogroup" aria-label="Month list">
+        <span class="am-thumb" style="width: calc((100% - 4px) / 2); transform: translateX(${calMonthTab === 'done' ? 100 : 0}%)"></span>
+        <button type="button" role="radio" data-cal-tab="todo" class="${calMonthTab === 'todo' ? 'on' : ''}" aria-checked="${calMonthTab === 'todo'}">To Do</button>
+        <button type="button" role="radio" data-cal-tab="done" class="${calMonthTab === 'done' ? 'on' : ''}" aria-checked="${calMonthTab === 'done'}">Done</button>
+      </div>
+    </div>
+    ${groups.length ? groups.map(g => `
+      <button class="ag-day ${g.key === calSelected ? 'is-sel' : ''} ${calMonthTab === 'todo' && g.key < today ? 'overdue' : ''}" data-ag-day="${g.key}">${dayHead(g.key)}<span>${g.items.length}</span></button>
+      <div class="ag-list">${g.items.map(t => calAgendaRow(t, calMonthTab === 'done'
+        ? { when: new Date(t.completedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }
+        : {})).join('')}</div>`).join('')
+      : `<div class="ag-empty">${calMonthTab === 'done' ? `Nothing completed in ${monthName} yet.` : `Nothing left to do in ${monthName}.`}</div>`}
+  `;
+}
+
+function calSelectDay(ds, focus) {
+  calSelected = ds;
+  document.querySelectorAll('.cal-day[data-cal-date]').forEach(c => {
+    const on = c.dataset.calDate === ds;
+    c.classList.toggle('selected', on);
+    c.setAttribute('aria-selected', on);
+    c.tabIndex = on ? 0 : -1;
+    if (on && focus) c.focus({ preventScroll: true });
+  });
+  const ag = document.getElementById('cal-agenda');
+  if (ag) { ag.innerHTML = renderCalAgenda(); ag.classList.remove('swap'); void ag.offsetWidth; ag.classList.add('swap'); }
+  document.querySelectorAll('.ag-day').forEach(b => b.classList.toggle('is-sel', b.dataset.agDay === ds));
+  attachCalPanelEvents();
+}
+
+function calToggleDone(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  const wasDone = task.status === 'done';
+  task.status = wasDone ? 'todo' : 'done';
+  logStatusChange(task, task.status);
+  if (!wasDone) { task.completedAt = new Date().toISOString(); handleRecurringCompletion(task); }
+  else delete task.completedAt;
+  saveState();
+  const y = window.scrollY;
+  render();
+  requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+}
+
+function attachCalPanelEvents() {
+  const add = document.getElementById('cal-add-day');
+  if (add) add.onclick = () => openTaskModal(null, calSelected);
+  document.querySelectorAll('[data-ag-check]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); calToggleDone(b.dataset.agCheck); };
+  });
+  document.querySelectorAll('[data-ag-task]').forEach(r => {
+    r.onclick = () => openTaskDetail(r.dataset.agTask);
+    r.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); openTaskDetail(r.dataset.agTask); } };
+  });
+  document.querySelectorAll('[data-ag-day]').forEach(b => {
+    b.onclick = () => calSelectDay(b.dataset.agDay, false);
+  });
+  document.querySelectorAll('[data-cal-tab]').forEach(b => {
+    b.onclick = () => {
+      if (calMonthTab === b.dataset.calTab) return;
+      calMonthTab = b.dataset.calTab;
+      const ml = document.getElementById('cal-month-list');
+      // slide the thumb first, then swap the list
+      const thumb = ml.querySelector('.am-thumb');
+      if (thumb) thumb.style.transform = `translateX(${calMonthTab === 'done' ? 100 : 0}%)`;
+      ml.querySelectorAll('[data-cal-tab]').forEach(x => x.classList.toggle('on', x === b));
+      setTimeout(() => { ml.innerHTML = renderCalMonthList(); attachCalPanelEvents(); }, 160);
+    };
+  });
 }
 
 function attachCalendarEvents() {
@@ -5690,13 +5950,40 @@ function attachCalendarEvents() {
   });
   document.getElementById('cal-today').addEventListener('click', () => {
     calendarDate = new Date();
+    calSelected = todayStr();
     render();
   });
   document.getElementById('cal-month-btn').addEventListener('click', e => openCalendarMonthPicker(e.currentTarget));
   document.querySelectorAll('[data-cal-date]').forEach(cell => {
+    // Single click selects (no re-render, so a double-click still lands on the same cell)
     cell.addEventListener('click', e => {
       if (e.target.closest('[data-task-id]')) return;
+      const ds = cell.dataset.calDate;
+      if (cell.classList.contains('other-month')) {
+        calSelected = ds;
+        calendarDate = new Date(+ds.slice(0, 4), +ds.slice(5, 7) - 1, 1);
+        render();
+        return;
+      }
+      calSelectDay(ds, false);
+    });
+    cell.addEventListener('dblclick', e => {
+      if (e.target.closest('[data-task-id]')) return;
       openTaskModal(null, cell.dataset.calDate);
+    });
+    cell.addEventListener('keydown', e => {
+      const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (move) {
+        e.preventDefault(); e.stopPropagation();
+        const d = parseYMD(cell.dataset.calDate); d.setDate(d.getDate() + move);
+        const ds = ymd(d.getFullYear(), d.getMonth(), d.getDate());
+        if (ds.slice(0, 7) !== calMonthKey(calendarDate)) {
+          calSelected = ds; calendarDate = new Date(d.getFullYear(), d.getMonth(), 1); render();
+          const c = document.querySelector(`.cal-day[data-cal-date="${ds}"]`); if (c) c.focus({ preventScroll: true });
+        } else calSelectDay(ds, true);
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); openTaskModal(null, cell.dataset.calDate);
+      }
     });
   });
   document.querySelectorAll('.cal-task[data-task-id]').forEach(el => {
@@ -5705,6 +5992,7 @@ function attachCalendarEvents() {
       openTaskDetail(el.dataset.taskId);
     });
   });
+  attachCalPanelEvents();
 }
 
 // =================== TASK DETAIL PAGE ===================
