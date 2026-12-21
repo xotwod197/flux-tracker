@@ -43,7 +43,8 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 
 - **Live install:** `C:\My Apps\Flux\` — this is what actually runs. Older versions kept beside it as
   `Flux-Tracker-BEFORE-TERMINAL.html`, `Flux-Tracker-TERMINAL.html`, `Flux-Tracker-IOS.html`,
-  `Flux-Tracker-PRE-PICKER.html` (macOS look before the date/time picker).
+  `Flux-Tracker-PRE-PICKER.html` (macOS look before the date/time picker),
+  `Flux-Tracker-PRE-MENUS.html` (before the Apple menus/alerts update).
 - **Git clone:** `C:\Users\rherrera\github\flux-tracker\` — kept separate from the install.
 - **Workflow:** edit/test in `C:\My Apps\Flux\Flux-Tracker.html` → copy it into the clone →
   `git add -A; git commit; git push` with the git CLI.
@@ -68,7 +69,14 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
   38px day circles, 20px numbers; today = blue text on 12% blue; selected = black circle
   (white in dark); today+selected = blue circle; Time row 52px with time pill (12% gray fill)
   and AM/PM segmented control (white thumb, #636366 in dark). Use it for any new pickers.
-- No native browser date/time inputs and no `prompt()`/`confirm()` — use the in-app picker.
+- No native browser date/time inputs and no `prompt()`/`confirm()`/`alert()` — use the in-app
+  picker, `appAlert()` / `appConfirmDelete()` for dialogs, and the Apple pop-up menus for lists.
+- **Main use: half a monitor (~960px wide)**, rarely full screen. Design and test at ~960x1040
+  first, then check full screen. (Narrow <=768px is the stacked phone layout.)
+- Menus copy the kit's iPad menu: glass panel, 24-32px corners, 8px padding, 38px rows, 15px
+  text, checkmark column, pill hover highlight, 1px separators, section titles. Alerts: glass
+  card ~300px, 32px corners, 17px semibold title, 14px message, capsule buttons (Cancel gray,
+  destructive red text, default blue fill); Esc = Cancel, focus starts on Cancel for deletes.
 - `Start-Flux.ps1` must stay **PowerShell 5.1 compatible**.
 - Current look is **macOS-style** (not iPhone/iOS): Plus Jakarta Sans, system grays, glass chrome,
   Apple/SwiftUI-style spring motion on buttons, hover and view changes. Don't drift back to the
@@ -101,6 +109,21 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
   - Previous version kept as `Flux-Tracker-PRE-PICKER.html` in `C:\My Apps\Flux`.
 - **Server fixes ported to the repo's generic `Start-Flux.ps1`**: 25 MB write cap, explicit
   UTF-8 (no BOM) read/write and UTF-8 request reader. Generic settings kept.
+- **Apple alerts** replace the browser's confirm/alert boxes: delete task (detail page), delete
+  project (says how many tasks go with it), Import JSON (bad file / replace-all confirm).
+- **Apple pop-up menus** replace Chrome's native dropdown lists for every `select.form-select`
+  and `select.history-toolbar-select` (task sheet Project/Status/Repeat, Completion History
+  filters, Pomodoro task). The real `<select>` stays hidden and keeps the value and `change`
+  events, so other code is unchanged. Keyboard: ↑/↓, Enter, Esc, type a letter to jump.
+  Project items show their color dot; `<optgroup>` becomes a section title.
+- **Priority** in the task sheet is now a Low / Medium / High segmented control.
+- **List view at half-screen**: the title column was squeezed to ~25px at ~960px wide. The
+  table now adapts to its own width (container queries): narrower columns under 860px, the
+  Project column hides under 720px (a project color dot shows before the title instead),
+  Priority and Due hide under 520px.
+- **Pomodoro picks the task**: "Focusing on" menu in the timer (In Progress / To Do sections,
+  remembers your choice). Only Focus sessions add time, only to the chosen task — breaks no
+  longer count as task time. Task detail page has a **Start Focus** button.
 - **New tasks default to the "Work" project** (task sheet and quick add) via `defaultProjectId()`
   — matches a project named "Work" (any case), falls back to the first project. Inside a
   project view, new tasks still go to that project.

@@ -3823,6 +3823,153 @@
   .cal-task-time { font-size: 10px; font-weight: 600; margin-right: 4px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
   .cal-task.overdue .cal-task-time { color: inherit; }
 
+
+  /* =================== APPLE ALERT (replaces confirm/alert) =================== */
+  .ax-backdrop {
+    position: fixed; inset: 0; z-index: 5000;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.22);
+    animation: axFade 0.2s ease both;
+  }
+  .ax-backdrop.closing { animation: axFadeOut 0.16s ease both; }
+  @keyframes axFade { from { opacity: 0; } }
+  @keyframes axFadeOut { to { opacity: 0; } }
+  .ax {
+    width: 300px; max-width: calc(100vw - 40px);
+    padding: 22px 18px 16px;
+    border-radius: 32px;
+    background: rgba(248,248,250,0.94);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+    box-shadow: var(--dtp-shadow);
+    color: var(--text); text-align: center;
+    font-family: var(--font-body);
+    animation: axIn 0.45s var(--ease-bouncy, cubic-bezier(0.34,1.56,0.64,1)) both;
+  }
+  .ax-backdrop.closing .ax { animation: axOut 0.16s cubic-bezier(0.4,0,1,1) both; }
+  @keyframes axIn { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+  @keyframes axOut { to { opacity: 0; transform: scale(0.96); } }
+  [data-theme="dark"] .ax { background: rgba(40,40,42,0.96); }
+  .ax-title { font-size: 17px; font-weight: 600; line-height: 22px; margin: 0 6px 6px; }
+  .ax-msg { font-size: 14px; line-height: 19px; color: var(--text-muted); margin: 0 6px 18px; white-space: pre-line; }
+  .ax-btns { display: flex; gap: 8px; }
+  .ax-btns.stacked { flex-direction: column; }
+  .ax-btn {
+    flex: 1; height: 44px; border-radius: 22px;
+    background: var(--dtp-fill); color: var(--text);
+    font-size: 16px; font-weight: 500;
+    transition: transform 0.12s var(--ease-press, ease), filter 0.15s;
+  }
+  .ax-btn:hover { filter: brightness(0.96); }
+  [data-theme="dark"] .ax-btn:hover { filter: brightness(1.15); }
+  .ax-btn:active { transform: scale(0.96); }
+  .ax-btn.default { background: var(--accent); color: #fff; font-weight: 600; }
+  .ax-btn.destructive { color: var(--danger); font-weight: 600; }
+  .ax-btn:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent) !important; }
+
+  /* =================== APPLE POP-UP MENUS (replace native <select> lists) =================== */
+  /* The real <select> stays in the page (hidden) and keeps the value; the button and menu drive it. */
+  select.am-enhanced {
+    position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important;
+    opacity: 0 !important; pointer-events: none !important; padding: 0 !important; border: 0 !important; margin: 0 !important;
+  }
+  .am-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 30px; padding: 0 8px 0 12px;
+    border-radius: 8px;
+    background: var(--control-bg, var(--bg-elev));
+    box-shadow: 0 0 0 0.5px var(--control-border, var(--border)), 0 1px 2px rgba(0,0,0,0.06);
+    color: var(--text); font-family: var(--font-body); font-size: 13px; text-align: left;
+    transition: box-shadow 0.15s, transform 0.12s var(--ease-press, ease);
+  }
+  .am-btn:active { transform: scale(0.98); }
+  .am-btn.is-open { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 0 0.5px var(--accent); }
+  .am-btn .am-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .am-btn .am-chev {
+    flex: none; width: 16px; height: 16px; border-radius: 4px; background: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .am-btn .am-chev svg { width: 10px; height: 10px; }
+  .history-toolbar .am-btn { width: auto; min-width: 120px; }
+
+  .am-menu {
+    position: fixed; z-index: 4500;
+    min-width: 200px; max-width: 320px; max-height: min(420px, calc(100vh - 24px));
+    overflow-y: auto; scrollbar-width: none;
+    padding: 8px;
+    border-radius: 24px;
+    background: var(--dtp-glass);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    box-shadow: var(--dtp-shadow);
+    font-family: var(--font-body);
+    transform-origin: var(--am-origin, top center);
+    animation: amIn 0.36s var(--ease-bouncy, cubic-bezier(0.34,1.56,0.64,1)) both;
+  }
+  .am-menu::-webkit-scrollbar { display: none; }
+  .am-menu.closing { animation: amOut 0.14s cubic-bezier(0.4,0,1,1) both; pointer-events: none; }
+  @keyframes amIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes amOut { to { opacity: 0; transform: scale(0.96); } }
+  .am-item {
+    display: flex; align-items: center; gap: 4px;
+    width: 100%; min-height: 38px; padding: 0 14px 0 8px;
+    border-radius: 19px;
+    font-size: 15px; line-height: 18px; color: var(--text); text-align: left;
+    transition: background-color 0.12s ease;
+  }
+  .am-item .am-check { flex: none; width: 22px; text-align: center; font-size: 13px; font-weight: 700; }
+  .am-item .am-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .am-item .am-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .am-item.is-hot { background: rgba(0,0,0,0.07); }
+  [data-theme="dark"] .am-item.is-hot { background: rgba(255,255,255,0.12); }
+  .am-item[disabled] { color: var(--text-subtle); }
+  .am-sep { height: 1px; margin: 8px 14px; background: rgba(0,0,0,0.10); }
+  [data-theme="dark"] .am-sep { background: rgba(255,255,255,0.14); }
+  .am-section { padding: 8px 14px 4px 30px; font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+
+  /* Priority as an Apple segmented control */
+  .am-seg {
+    position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    height: 30px; padding: 2px; border-radius: 999px;
+    background: var(--dtp-fill);
+  }
+  .am-seg .am-thumb {
+    position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: 999px;
+    background: var(--dtp-thumb); box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 0.5px 2px rgba(0,0,0,0.12);
+    transition: transform 0.42s var(--ease-bouncy, ease);
+  }
+  .am-seg button {
+    position: relative; z-index: 1; font-size: 13px; font-weight: 500; color: var(--text);
+    border-radius: 999px; transition: color 0.2s;
+  }
+  .am-seg button.on { font-weight: 600; }
+
+  /* =================== LIST VIEW: give the title room at half-screen widths =================== */
+  .list-table { container-type: inline-size; }
+  .list-title-dot { display: none; width: 8px; height: 8px; margin-right: 8px; vertical-align: 1px; }
+  @media (min-width: 769px) {
+    @container (max-width: 860px) {
+      .list-row { grid-template-columns: 24px minmax(0, 1fr) 112px 80px 104px 112px 28px; gap: 10px; }
+    }
+    @container (max-width: 720px) {
+      .list-row { grid-template-columns: 24px minmax(0, 1fr) 80px 104px 112px 28px; }
+      .list-row > :nth-child(3) { display: none !important; }
+      .list-title-dot { display: inline-block; }
+    }
+    @container (max-width: 520px) {
+      .list-row { grid-template-columns: 24px minmax(0, 1fr) 104px 28px; }
+      .list-row > :nth-child(4), .list-row > :nth-child(6) { display: none !important; }
+    }
+  }
+
+  /* =================== POMODORO: choose the task you're focusing on =================== */
+  .pom-task { margin: 2px 0 12px; }
+  .pom-task-label { font-size: 11px; font-weight: 600; color: var(--text-subtle); margin-bottom: 5px; }
+  .detail-edit-actions { display: flex; gap: 10px; }
+  .detail-edit-actions > button { flex: 1; justify-content: center; padding: 12px !important; }
+  .detail-focus-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .detail-focus-btn svg.sf { width: 15px; height: 15px; }
+
   /* =================== FIXED SIDEBAR =================== */
   /* The motion layer set .sidebar to position: relative, which let it scroll away with the page.
      Pin it like the top bar so only the open view scrolls. (Phones keep the stacked layout.) */
@@ -4164,6 +4311,10 @@
   <div class="pomodoro-header">
     <div class="pomodoro-label">Focus Session</div>
     <button class="modal-close" id="pomodoro-close" style="width:22px;height:22px;">✕</button>
+  </div>
+  <div class="pom-task">
+    <div class="pom-task-label">Focusing on</div>
+    <select class="form-select" id="pom-task"><option value="">No task</option></select>
   </div>
   <div class="pomodoro-mode-switch">
     <button class="pom-mode active" data-mode="focus" data-duration="25">Focus 25</button>
@@ -4760,6 +4911,8 @@ function render() {
     attachQuickAddEvents();
     attachListEvents();
   }
+  const pomW = document.getElementById('pomodoro-widget');
+  if (pomW && pomW.classList.contains('active') && typeof refreshPomTasks === 'function') refreshPomTasks();
 }
 
 function renderQuickAdd() {
@@ -5421,7 +5574,7 @@ function renderList() {
         return `
           <div class="list-row ${done ? 'done' : ''}" data-task-id="${t.id}">
             <div class="list-check ${done ? 'checked' : ''}" data-check="${t.id}">${done ? '✓' : ''}</div>
-            <div class="list-title">${escape(t.title)}${t.recurring ? ' <span style="color:var(--accent);font-size:10px;">↻</span>' : ''}</div>
+            <div class="list-title"><span class="color-dot list-title-dot" style="background:${proj.color}" title="${escape(proj.name)}"></span>${escape(t.title)}${t.recurring ? ' <span style="color:var(--accent);font-size:10px;">↻</span>' : ''}</div>
             <div style="font-size:12px; color: var(--text-muted); display:flex; align-items:center; gap:6px;">
               <span class="color-dot" style="background:${proj.color}"></span>${escape(proj.name)}
             </div>
@@ -5725,9 +5878,10 @@ function renderTaskDetail(taskId) {
           <div class="detail-panel-title" style="margin-bottom: 0;">✎ Edit Task</div>
           <button class="btn-danger" id="detail-delete-btn">Delete Task</button>
         </div>
-        <button class="btn-primary" id="detail-edit-btn" style="width: 100%; justify-content: center; padding: 12px;">
-          Open Full Editor
-        </button>
+        <div class="detail-edit-actions">
+          ${t.status !== 'done' ? `<button class="btn-secondary detail-focus-btn" id="detail-focus-btn">${FLUX_ICONS.timer} Start Focus</button>` : ''}
+          <button class="btn-primary" id="detail-edit-btn">Open Full Editor</button>
+        </div>
       </div>
     </div>
   `;
@@ -5737,11 +5891,13 @@ function attachTaskDetailEvents(taskId) {
   document.getElementById('detail-edit-btn').addEventListener('click', () => {
     openTaskModal(taskId);
   });
+  const focusBtn = document.getElementById('detail-focus-btn');
+  if (focusBtn) focusBtn.addEventListener('click', () => startFocusOn(taskId));
 
-  document.getElementById('detail-delete-btn').addEventListener('click', () => {
+  document.getElementById('detail-delete-btn').addEventListener('click', async () => {
     const task = state.tasks.find(t => t.id === taskId);
     if (!task) return;
-    if (!confirm('Delete this task? This cannot be undone.')) return;
+    if (!await appConfirmDelete('Delete Task?', `"${task.title}" will be deleted. You can undo right after.`)) return;
     const backup = JSON.parse(JSON.stringify(task));
     state.tasks = state.tasks.filter(t => t.id !== taskId);
     saveState();
@@ -6849,7 +7005,7 @@ function openTaskModal(taskId, prefillDate) {
   document.getElementById('task-recurring').value = t ? (t.recurring || '') : '';
 
   const psel = document.getElementById('task-project');
-  psel.innerHTML = state.projects.map(p => `<option value="${p.id}">${escape(p.name)}</option>`).join('');
+  psel.innerHTML = state.projects.map(p => `<option value="${p.id}" data-color="${p.color}">${escape(p.name)}</option>`).join('');
   const defaultProj = (t && t.projectId) ||
     (state.projects.find(p => p.id === currentView) ? currentView : defaultProjectId());
   if (defaultProj) psel.value = defaultProj;
@@ -7040,17 +7196,20 @@ function saveProject() {
   render();
 }
 
-function deleteProject() {
+async function deleteProject() {
   if (!editingProjectId) return;
-  const hasTask = state.tasks.some(t => t.projectId === editingProjectId);
-  let msg = 'Delete this project?';
-  if (hasTask) msg += ' All tasks in this project will also be deleted.';
-  if (!confirm(msg)) return;
-  state.tasks = state.tasks.filter(t => t.projectId !== editingProjectId);
-  state.projects = state.projects.filter(p => p.id !== editingProjectId);
+  const projectId = editingProjectId;
+  const proj = getProject(projectId);
+  const count = state.tasks.filter(t => t.projectId === projectId).length;
+  const msg = count
+    ? `This also deletes its ${count} task${count === 1 ? '' : 's'}. This can't be undone.`
+    : `This can't be undone.`;
+  if (!await appConfirmDelete(`Delete "${proj.name}"?`, msg, 'Delete Project')) return;
+  state.tasks = state.tasks.filter(t => t.projectId !== projectId);
+  state.projects = state.projects.filter(p => p.id !== projectId);
   saveState();
   closeProjectModal();
-  if (currentView === editingProjectId) currentView = 'dashboard';
+  if (currentView === projectId) currentView = 'dashboard';
   setView(currentView);
 }
 
@@ -7084,13 +7243,16 @@ function startPom() {
       clearInterval(pomInterval);
       pomRunning = false;
       document.getElementById('pom-start').textContent = 'Start';
-      const activeTask = state.tasks.find(t => t.status === 'progress' && !t.archived);
+      // Only Focus sessions count as time on a task (breaks don't), and only for the task you picked
+      const modeBtn = document.querySelector('.pom-mode.active');
+      const focusMode = !modeBtn || modeBtn.dataset.mode === 'focus';
+      const activeTask = focusMode ? state.tasks.find(t => t.id === pomTaskId && !t.archived) : null;
       if (activeTask) {
         activeTask.timeTracked = (activeTask.timeTracked || 0) + Math.floor(pomTotal / 60);
         saveState();
         render();
       }
-      notify('Session complete!', activeTask ? `Added ${Math.floor(pomTotal/60)}m to "${activeTask.title}"` : 'Great work.');
+      notify(focusMode ? 'Focus session complete!' : 'Break is over', activeTask ? `Added ${Math.floor(pomTotal/60)}m to "${activeTask.title}"` : (focusMode ? 'Great work.' : 'Back to it.'));
       pomSeconds = pomTotal;
       updatePomDisplay();
     }
@@ -7191,6 +7353,7 @@ function showUndoToast(msg, onUndo) {
   clearTimeout(undoTimer);
   const toast = document.getElementById('toast');
   document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-undo').style.display = onUndo ? '' : 'none';
   toast.classList.add('active');
   undoData = onUndo;
   undoTimer = setTimeout(() => {
@@ -7239,18 +7402,25 @@ function exportData() {
 
 function importData(file) {
   const reader = new FileReader();
-  reader.onload = e => {
+  reader.onload = async e => {
+    let data;
     try {
-      const data = JSON.parse(e.target.result);
-      if (!data.tasks || !data.projects) throw new Error('Invalid format');
-      if (!confirm('Replace current data with imported data? This will overwrite everything.')) return;
-      state = Object.assign(state, data);
-      saveState();
-      render();
-      alert('Import successful.');
+      data = JSON.parse(e.target.result);
+      if (!data.tasks || !data.projects) throw new Error('This file is not a Flux backup.');
     } catch (err) {
-      alert('Import failed: ' + err.message);
+      await appAlert({ title: 'Import Failed', message: err.message, buttons: [{ label: 'OK', role: 'default', value: true }] });
+      return;
     }
+    const ok = await appAlert({
+      title: 'Replace All Data?',
+      message: `The backup has ${data.tasks.length} task${data.tasks.length === 1 ? '' : 's'} and ${data.projects.length} project${data.projects.length === 1 ? '' : 's'}. Everything in Flux now will be replaced.`,
+      buttons: [{ label: 'Cancel', role: 'cancel', value: false }, { label: 'Replace', role: 'destructive', value: true }]
+    });
+    if (!ok) return;
+    state = Object.assign(state, data);
+    saveState();
+    render();
+    showUndoToast('Backup imported', null);
   };
   reader.readAsText(file);
 }
@@ -7646,6 +7816,270 @@ function openCalendarMonthPicker(btn) {
   });
 }
 
+// =================== APPLE ALERT (replaces the browser's confirm/alert boxes) ===================
+// appAlert({ title, message, buttons: [{ label, role: 'cancel'|'destructive'|'default', value }] }) -> Promise<value>
+function appAlert({ title, message = '', buttons = [{ label: 'OK', role: 'default', value: true }] }) {
+  return new Promise(resolve => {
+    const bd = document.createElement('div');
+    bd.className = 'ax-backdrop';
+    bd.innerHTML = `<div class="ax" role="alertdialog" aria-modal="true" aria-labelledby="ax-t" aria-describedby="ax-m">
+        <div class="ax-title" id="ax-t">${escape(title)}</div>
+        ${message ? `<div class="ax-msg" id="ax-m">${escape(message)}</div>` : ''}
+        <div class="ax-btns${buttons.length > 2 ? ' stacked' : ''}">
+          ${buttons.map((b, i) => `<button class="ax-btn ${b.role || ''}" data-i="${i}">${escape(b.label)}</button>`).join('')}
+        </div>
+      </div>`;
+    const prevFocus = document.activeElement;
+    let done = false;
+    const finish = v => {
+      if (done) return; done = true;
+      document.removeEventListener('keydown', onKey, true);
+      bd.classList.add('closing');
+      setTimeout(() => bd.remove(), 170);
+      if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
+      resolve(v);
+    };
+    const cancelBtn = buttons.find(b => b.role === 'cancel');
+    const onKey = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); finish(cancelBtn ? cancelBtn.value : undefined); }
+      else if (e.key === 'Tab') {
+        const btns = [...bd.querySelectorAll('.ax-btn')];
+        const i = btns.indexOf(document.activeElement);
+        e.preventDefault(); btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { e.stopImmediatePropagation(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    bd.addEventListener('click', e => {
+      const b = e.target.closest('.ax-btn');
+      if (b) finish(buttons[+b.dataset.i].value);
+    });
+    document.body.appendChild(bd);
+    // Focus the safe choice (Cancel) when there's a destructive button, like iOS
+    const focusIdx = buttons.findIndex(b => b.role === (buttons.some(x => x.role === 'destructive') ? 'cancel' : 'default'));
+    (bd.querySelectorAll('.ax-btn')[focusIdx >= 0 ? focusIdx : 0]).focus();
+  });
+}
+function appConfirmDelete(title, message, label = 'Delete') {
+  return appAlert({ title, message, buttons: [
+    { label: 'Cancel', role: 'cancel', value: false },
+    { label, role: 'destructive', value: true }
+  ] });
+}
+
+// =================== APPLE POP-UP MENU ===================
+const AppMenu = (() => {
+  let el = null, anchor = null, onPick = null, items = [], hot = -1, swallow = false;
+  function open(opts) {
+    close(true);
+    anchor = opts.anchor; onPick = opts.onPick; items = opts.items;
+    el = document.createElement('div');
+    el.className = 'am-menu';
+    el.setAttribute('role', 'listbox');
+    el.innerHTML = items.map((it, i) => {
+      if (it.sep) return '<div class="am-sep" role="separator"></div>';
+      if (it.section) return `<div class="am-section">${escape(it.section)}</div>`;
+      return `<button class="am-item" data-i="${i}" role="option" aria-selected="${!!it.checked}"${it.disabled ? ' disabled' : ''}>
+        <span class="am-check">${it.checked ? '✓' : ''}</span>${it.color ? `<span class="am-dot" style="background:${it.color}"></span>` : ''}<span class="am-text">${escape(it.label)}</span></button>`;
+    }).join('');
+    document.body.appendChild(el);
+    el.style.minWidth = Math.max(200, anchor.getBoundingClientRect().width) + 'px';
+    place();
+    anchor.classList.add('is-open');
+    anchor.setAttribute('aria-expanded', 'true');
+    const cur = items.findIndex(it => it.checked);
+    setHot(cur >= 0 ? cur : items.findIndex(it => !it.sep && !it.section && !it.disabled));
+    const curBtn = el.querySelector(`[data-i="${cur}"]`);
+    if (curBtn) curBtn.scrollIntoView({ block: 'nearest' });
+    el.addEventListener('pointermove', e => { const b = e.target.closest('.am-item'); if (b && !b.disabled) setHot(+b.dataset.i); });
+    el.addEventListener('click', e => { const b = e.target.closest('.am-item'); if (b && !b.disabled) choose(+b.dataset.i); });
+    document.addEventListener('pointerdown', onOutside, true);
+    document.addEventListener('click', onSwallow, true);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', closeNow);
+    document.addEventListener('scroll', onScroll, true);
+  }
+  function setHot(i) {
+    hot = i;
+    el.querySelectorAll('.am-item').forEach(b => b.classList.toggle('is-hot', +b.dataset.i === i));
+  }
+  function choose(i) {
+    const it = items[i]; const cb = onPick; const a = anchor;
+    close();
+    if (a) a.focus({ preventScroll: true });
+    if (cb && it) cb(it.value);
+  }
+  function close(immediate) {
+    if (!el) return;
+    const node = el; el = null;
+    if (anchor) { anchor.classList.remove('is-open'); anchor.setAttribute('aria-expanded', 'false'); }
+    anchor = null;
+    document.removeEventListener('pointerdown', onOutside, true);
+    document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', closeNow);
+    document.removeEventListener('scroll', onScroll, true);
+    setTimeout(() => document.removeEventListener('click', onSwallow, true), 0);
+    if (immediate) node.remove(); else { node.classList.add('closing'); setTimeout(() => node.remove(), 150); }
+  }
+  function closeNow() { close(); }
+  function onScroll(e) { if (el && !el.contains(e.target)) close(); }
+  function onOutside(e) {
+    if (!el || el.contains(e.target)) return;
+    swallow = true;                 // the click that closes a menu does nothing else
+    close();
+  }
+  function onSwallow(e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }
+  function onKey(e) {
+    if (!el) return;
+    const sel = items.map((it, i) => (!it.sep && !it.section && !it.disabled) ? i : -1).filter(i => i >= 0);
+    const pos = sel.indexOf(hot);
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); const a = anchor; close(); if (a) a.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); setHot(sel[Math.min(sel.length - 1, pos + 1)]); el.querySelector(`[data-i="${hot}"]`).scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); setHot(sel[Math.max(0, pos - 1)]); el.querySelector(`[data-i="${hot}"]`).scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); if (hot >= 0) choose(hot); }
+    else if (e.key === 'Tab') { close(); }
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+      // type-ahead: jump to the first item starting with that letter
+      e.stopImmediatePropagation();
+      const k = e.key.toLowerCase();
+      const hit = sel.find(i => String(items[i].label).toLowerCase().startsWith(k));
+      if (hit !== undefined) { setHot(hit); el.querySelector(`[data-i="${hit}"]`).scrollIntoView({ block: 'nearest' }); }
+    }
+  }
+  function place() {
+    const r = anchor.getBoundingClientRect();
+    const w = el.offsetWidth, h = el.offsetHeight, m = 8, vw = window.innerWidth, vh = window.innerHeight;
+    const left = Math.min(Math.max(m, r.left), vw - w - m);
+    let top = r.bottom + 6, origin = 'top';
+    if (top + h > vh - m && r.top - 6 - h >= m) { top = r.top - 6 - h; origin = 'bottom'; }
+    top = Math.max(m, Math.min(top, vh - h - m));
+    el.style.left = left + 'px'; el.style.top = top + 'px';
+    el.style.setProperty('--am-origin', `${Math.max(0, r.left + r.width / 2 - left)}px ${origin}`);
+  }
+  return { open, close, isOpen: () => !!el };
+})();
+
+// =================== Native <select> -> Apple pop-up button / segmented control ===================
+// The hidden <select> keeps working as before (its .value and 'change' events), so no other code changes.
+const SELECT_SEL = 'select.form-select, select.history-toolbar-select';
+const nativeSelectValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+const CHEV_UD = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.2 8 3l3.5 3.2M4.5 9.8 8 13l3.5-3.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function selectItems(sel) {
+  const out = [];
+  [...sel.children].forEach(node => {
+    if (node.tagName === 'OPTGROUP') {
+      if (out.length) out.push({ sep: true });
+      out.push({ section: node.label });
+      [...node.children].forEach(o => out.push(optItem(sel, o)));
+    } else if (node.tagName === 'OPTION') out.push(optItem(sel, node));
+  });
+  return out;
+}
+function optItem(sel, o) {
+  return { label: o.textContent, value: o.value, checked: o.value === nativeSelectValue.get.call(sel), disabled: o.disabled, color: o.dataset.color || '' };
+}
+function setSelectValue(sel, v) {
+  if (nativeSelectValue.get.call(sel) === v) return;
+  nativeSelectValue.set.call(sel, v);
+  syncSelectUI(sel);
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function syncSelectUI(sel) {
+  const ui = sel._amUI; if (!ui) return;
+  const v = nativeSelectValue.get.call(sel);
+  if (ui.classList.contains('am-seg')) {
+    const btns = [...ui.querySelectorAll('button')];
+    const i = Math.max(0, btns.findIndex(b => b.dataset.v === v));
+    btns.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-checked', j === i); });
+    const thumb = ui.querySelector('.am-thumb');
+    thumb.style.width = `calc((100% - 4px) / ${btns.length})`;
+    thumb.style.transform = `translateX(${i * 100}%)`;
+  } else {
+    const o = sel.selectedOptions[0];
+    ui.querySelector('.am-label').textContent = o ? o.textContent : '';
+  }
+}
+function enhanceSelect(sel) {
+  if (sel._amUI) return;
+  let ui;
+  if (sel.id === 'task-priority') {
+    ui = document.createElement('div');
+    ui.className = 'am-seg';
+    ui.setAttribute('role', 'radiogroup');
+    ui.setAttribute('aria-label', 'Priority');
+    ui.innerHTML = `<span class="am-thumb"></span>` + [...sel.options].map(o =>
+      `<button type="button" role="radio" data-v="${escape(o.value)}">${escape(o.value === 'med' ? 'Medium' : o.textContent)}</button>`).join('');
+    ui.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSelectValue(sel, b.dataset.v); });
+  } else {
+    ui = document.createElement('button');
+    ui.type = 'button';
+    ui.className = 'am-btn';
+    ui.setAttribute('aria-haspopup', 'listbox');
+    ui.setAttribute('aria-expanded', 'false');
+    if (sel.id) ui.id = sel.id + '-btn';
+    ui.innerHTML = `<span class="am-label"></span><span class="am-chev">${CHEV_UD}</span>`;
+    const openMenu = () => {
+      if (AppMenu.isOpen()) { AppMenu.close(); return; }
+      AppMenu.open({ anchor: ui, items: selectItems(sel), onPick: v => setSelectValue(sel, v) });
+    };
+    ui.addEventListener('click', openMenu);
+    ui.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMenu(); } });
+  }
+  sel._amUI = ui;
+  sel.classList.add('am-enhanced');
+  sel.tabIndex = -1;
+  sel.setAttribute('aria-hidden', 'true');
+  sel.after(ui);
+  // Code elsewhere sets sel.value directly or rebuilds its options: keep the button in step
+  Object.defineProperty(sel, 'value', {
+    configurable: true,
+    get() { return nativeSelectValue.get.call(this); },
+    set(v) { nativeSelectValue.set.call(this, v); syncSelectUI(this); }
+  });
+  new MutationObserver(() => syncSelectUI(sel)).observe(sel, { childList: true, subtree: true });
+  sel.addEventListener('change', () => syncSelectUI(sel));
+  syncSelectUI(sel);
+}
+function enhanceSelects(root = document) {
+  root.querySelectorAll(SELECT_SEL).forEach(enhanceSelect);
+}
+// New selects appear whenever a page re-renders (e.g. Completion History filters)
+new MutationObserver(muts => {
+  for (const m of muts) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.matches && n.matches(SELECT_SEL)) enhanceSelect(n);
+    else if (n.querySelector && n.querySelector(SELECT_SEL)) enhanceSelects(n);
+  }
+}).observe(document.body, { childList: true, subtree: true });
+enhanceSelects();
+
+// =================== POMODORO: which task the focus time goes to ===================
+let pomTaskId = '';
+function refreshPomTasks() {
+  const sel = document.getElementById('pom-task');
+  if (!sel) return;
+  const active = state.tasks.filter(t => !t.archived && t.status !== 'done');
+  const prog = active.filter(t => t.status === 'progress');
+  const todo = active.filter(t => t.status === 'todo').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  if (!state.tasks.some(t => t.id === pomTaskId && !t.archived && t.status !== 'done')) pomTaskId = prog[0] ? prog[0].id : '';
+  const opt = t => `<option value="${t.id}" data-color="${getProject(t.projectId).color}">${escape(t.title)}</option>`;
+  sel.innerHTML = `<option value="">No task</option>` +
+    (prog.length ? `<optgroup label="In Progress">${prog.map(opt).join('')}</optgroup>` : '') +
+    (todo.length ? `<optgroup label="To Do">${todo.map(opt).join('')}</optgroup>` : '');
+  sel.value = pomTaskId;
+}
+function startFocusOn(taskId) {
+  pomTaskId = taskId;
+  const w = document.getElementById('pomodoro-widget');
+  w.classList.add('active');
+  refreshPomTasks();
+  if (!pomRunning) {
+    const focusBtn = document.querySelector('.pom-mode[data-mode="focus"]');
+    if (focusBtn && !focusBtn.classList.contains('active')) focusBtn.click();
+    startPom();
+  }
+}
+
 // =================== INIT ===================
 // Terminal-style boot sequence. Lines are real: backend state, task counts, mode.
 function bootLine(html, delay) {
@@ -7772,8 +8206,11 @@ async function init() {
 
   // Pomodoro
   document.getElementById('pomodoro-toggle').addEventListener('click', () => {
-    document.getElementById('pomodoro-widget').classList.toggle('active');
+    const w = document.getElementById('pomodoro-widget');
+    w.classList.toggle('active');
+    if (w.classList.contains('active')) refreshPomTasks();
   });
+  document.getElementById('pom-task').addEventListener('change', e => { pomTaskId = e.target.value; });
   document.getElementById('pomodoro-close').addEventListener('click', () => {
     document.getElementById('pomodoro-widget').classList.remove('active');
   });
