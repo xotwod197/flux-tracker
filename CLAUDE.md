@@ -38,6 +38,7 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 | `README.md` | Public README with the screenshot gallery. Update the gallery when the look changes. |
 | `screenshots/` | 11 demo-data screenshots (`01-dashboard-light.png` … `11-collapsed-sidebar-dark.png`) used by the README. |
 | `fluxdashboard.png` | Hero image at the top of the README. |
+| `icons/` | App icon (SVG source + PNGs) and `manifest.webmanifest`, served by `Start-Flux.ps1`. Must sit next to the script. |
 
 ## Where things live (work PC)
 
@@ -93,6 +94,18 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 ## Changelog (newest first)
 
 ### 2026-12-23
+- **App icon / logo**: blue gradient tile (#4FB2FF → #0A7AFF → #3D4FE0) with a white progress
+  ring (~80%) and checkmark, Liquid Glass sheen. Source `icons/favicon.svg`; PNGs 192/512,
+  maskable 512, apple-touch 180, favicon 32, plus `icons/manifest.webmanifest` (name "Flux",
+  standalone). Inline copies in the HTML `<head>` (tab/window icon works even without the server
+  routes). Sidebar shows the logo next to "Flux." (logo only in the collapsed rail).
+  `<meta name="theme-color">` follows the in-app light/dark theme (PWA title bar).
+- **`Start-Flux.ps1` (both copies)**: `IconFolder` config + `Send-FileResponse` (binary-safe) +
+  route serving `/manifest.webmanifest`, `/favicon.svg|png`, `/apple-touch-icon.png`,
+  `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png` from `.\icons`. Needs a server
+  restart to take effect; the installed Chrome app must be uninstalled + reinstalled to pick
+  up the new icon (Chrome keeps the icon it captured at install). Personal copy backed up as
+  `C:\My Apps\Flux\Start-Flux-PRE-ICON.ps1`.
 - **Date/time picker: Cancel and Done buttons** at the bottom of the popover (filled the empty
   space under the time wheels). Cancel puts back the date/time from when the popover opened;
   Done keeps the changes. Esc = Cancel, Enter = Done. Clicking outside still just closes it

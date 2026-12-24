@@ -42,6 +42,7 @@ $Script:Config = @{
 
     # Location of the HTML file (should sit next to this script). Leave as-is.
     HtmlFile      = Join-Path $PSScriptRoot "Flux-Tracker.html"
+    IconFolder    = Join-Path $PSScriptRoot "icons"   # app icon + manifest for the installed app
 
     # Set to $false if you use the PWA install and don't want a browser tab auto-opening.
     AutoOpenBrowser = $true
@@ -220,6 +221,30 @@ function Send-Response {
     }
 }
 
+function Send-FileResponse {
+    param($Response, [string]$Path)
+    $types = @{
+        '.webmanifest' = 'application/manifest+json'
+        '.svg'         = 'image/svg+xml'
+        '.png'         = 'image/png'
+    }
+    try {
+        $ext = [System.IO.Path]::GetExtension($Path).ToLower()
+        $type = $types[$ext]
+        if (-not $type) { $type = 'application/octet-stream' }
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        $Response.StatusCode = 200
+        $Response.ContentType = $type
+        $Response.Headers.Add('Cache-Control', 'public, max-age=86400')
+        $Response.ContentLength64 = $bytes.Length
+        $Response.OutputStream.Write($bytes, 0, $bytes.Length)
+    } catch {
+        Write-FluxLog "File send failed ($Path): $_" -Level ERROR
+    } finally {
+        try { $Response.OutputStream.Close() } catch { }
+    }
+}
+
 function Start-FluxServer {
     $listener = New-Object System.Net.HttpListener
     $prefix = "http://localhost:$($Script:Config.Port)/"
@@ -294,6 +319,16 @@ function Start-FluxServer {
                             version = "1.0"
                         } | ConvertTo-Json -Compress
                         Send-Response -Response $response -Content $status
+                        break
+                    }
+
+                    '^GET /(manifest\.webmanifest|favicon\.svg|favicon\.png|apple-touch-icon\.png|icon-192\.png|icon-512\.png|icon-maskable-512\.png)$' {
+                        $iconFile = Join-Path $Script:Config.IconFolder $Matches[1]
+                        if (Test-Path $iconFile) {
+                            Send-FileResponse -Response $response -Path $iconFile
+                        } else {
+                            Send-Response -Response $response -Content '{"error":"not_found"}' -StatusCode 404
+                        }
                         break
                     }
 

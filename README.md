@@ -1,3 +1,5 @@
+<p align="center"><img src="icons/icon-192.png" width="96" alt="Flux icon"></p>
+
 ![Flux Dashboard](fluxdashboard.png)
 
 # Flux — Personal Task Tracker
@@ -58,6 +60,7 @@ Place all of these together in one folder (e.g., `C:\My Apps\Flux\`):
 - `Start-Flux.ps1` — PowerShell backend that hosts the app and reads/writes data
 - `Flux.vbs` — silent launcher for the backend (double-click to start Flux manually)
 - `Flux-AutoLaunch.vbs` — startup-folder launcher that waits for the backend and opens the PWA
+- `icons\` — the app icon and install manifest (keep this folder next to `Start-Flux.ps1`)
 - `README.md` — this file
 
 ---
