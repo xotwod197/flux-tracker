@@ -3784,6 +3784,21 @@
   }
   .dtp-trm:hover { background: var(--dtp-fill); color: var(--text); }
   .dtp-twheel { overflow: hidden; animation: dtpFade 0.28s ease both; }
+  .dtp-twheel .dtp-wheels { height: 172px; margin: 2px 0 4px; }
+  .dtp-twheel .dtp-col { height: 172px; }
+  .dtp-twheel .dtp-col .pad { height: 69px; }
+  .dtp-foot { display: flex; gap: 8px; padding: 6px 0 8px; }
+  .dtp-time-row + .dtp-foot { border-top: 0.5px solid var(--dtp-sep); padding-top: 10px; }
+  .dtp-fbtn {
+    flex: 1; height: 36px; border-radius: 18px;
+    background: var(--dtp-fill); color: var(--text);
+    font-family: var(--font-body); font-size: 15px; font-weight: 500;
+    transition: transform 0.12s var(--ease-press, ease), filter 0.15s;
+  }
+  .dtp-fbtn:hover { filter: brightness(0.96); }
+  [data-theme="dark"] .dtp-fbtn:hover { filter: brightness(1.15); }
+  .dtp-fbtn:active { transform: scale(0.96); }
+  .dtp-fbtn.primary { background: var(--accent); color: #fff; font-weight: 600; }
 
   /* =================== CALENDAR PAGE (kit header + day numbers) =================== */
   .calendar-header { padding: 14px 16px 12px 18px; }
@@ -7739,6 +7754,18 @@ const DTP = (() => {
   let selDate = null, selTime = null;      // 'YYYY-MM-DD' / 'HH:MM' (24h)
   let viewY, viewM, myOpen = false, wheelOpen = false, focusDate = null;
   let swallowClick = false;
+  let startVal = null;               // values when the popover opened (Cancel restores them)
+
+  function cancel() {
+    if (!el) return;
+    if (startVal) { selDate = startVal.date; selTime = startVal.time; emit(); }
+    const a = anchor; close(); if (a) a.focus({ preventScroll: true });
+  }
+  function done() {
+    if (!el) return;
+    if (focusDate) pick(focusDate);
+    const a = anchor; close(); if (a) a.focus({ preventScroll: true });
+  }
 
   const ICON = n => (window.FLUX_ICONS && FLUX_ICONS[n]) || '';
 
@@ -7749,6 +7776,7 @@ const DTP = (() => {
     opts = o; anchor = o.anchor;
     selDate = o.date || null;
     selTime = o.time || null;
+    startVal = { date: selDate, time: selTime };
     const base = selDate ? parseYMD(selDate) : (o.month || new Date());
     viewY = base.getFullYear(); viewM = base.getMonth();
     myOpen = o.mode === 'month'; wheelOpen = !!o.openTime && !!selDate;
@@ -7798,7 +7826,11 @@ const DTP = (() => {
 
   function onKey(e) {
     if (!el) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); if (anchor) anchor.focus(); return; }
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (opts.mode === 'month') { const a = anchor; close(); if (a) a.focus(); } else cancel();
+      return;
+    }
     // Keep single-key app shortcuts (N, T, D...) from firing behind the popover
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') e.stopImmediatePropagation();
     if (myOpen || e.target.closest && e.target.closest('.dtp-col')) return;
@@ -7819,7 +7851,7 @@ const DTP = (() => {
       e.preventDefault(); e.stopPropagation();
       const target = e.target.dataset && e.target.dataset.dtpDay ? e.target.dataset.dtpDay : focusDate;
       if (target) { pick(target); }
-      close(); if (anchor) anchor.focus();
+      done();
     }
   }
 
@@ -7853,6 +7885,10 @@ const DTP = (() => {
       </div>`}
       <div class="dtp-body">${myOpen ? monthYearHTML() : gridHTML(slide)}</div>
       ${monthMode || myOpen ? '' : timeHTML()}
+      ${monthMode ? '' : `<div class="dtp-foot">
+        <button class="dtp-fbtn" data-dtp="cancel">Cancel</button>
+        <button class="dtp-fbtn primary" data-dtp="done">Done</button>
+      </div>`}
     `;
     bind();
     if (myOpen) initWheels(el.querySelector('.dtp-my'));
@@ -7931,9 +7967,8 @@ const DTP = (() => {
       col.scrollTop = (+col.dataset.sel) * H;
       const items = [...col.querySelectorAll('.dtp-item')];
       const paint = () => {
-        const mid = col.scrollTop + col.clientHeight / 2 - 83;
         items.forEach((it, i) => {
-          const off = (i * H + H / 2 - mid) / H;
+          const off = (i * H - col.scrollTop) / H;   // 0 = item in the centre band
           const a = Math.max(-3, Math.min(3, off));
           it.style.transform = `rotateX(${(-a * 18).toFixed(1)}deg)`;
           it.style.opacity = String(Math.max(0.25, 1 - Math.abs(a) * 0.28));
@@ -7989,6 +8024,8 @@ const DTP = (() => {
       if (opts.closeOnPick) close();
     }));
     const on = (k, fn) => { const b = el.querySelector(`[data-dtp="${k}"]`); if (b) b.addEventListener('click', fn); };
+    on('cancel', cancel);
+    on('done', done);
     on('prev', () => step(-1));
     on('next', () => step(1));
     on('title', () => {

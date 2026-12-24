@@ -92,6 +92,13 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 
 ## Changelog (newest first)
 
+### 2026-12-23
+- **Date/time picker: Cancel and Done buttons** at the bottom of the popover (filled the empty
+  space under the time wheels). Cancel puts back the date/time from when the popover opened;
+  Done keeps the changes. Esc = Cancel, Enter = Done. Clicking outside still just closes it
+  and keeps the changes. Time wheels made a little shorter (172px) so the popover is compact.
+  The Calendar page's month/year jump has no buttons (it updates as you scroll).
+
 ### 2026-12-21
 - **Apple date & time picker** (copied from the iOS 27 UI Kit "Compact Picker"):
   - Task sheet "Due" field is now pills — `Dec 24, 2026` + `2:30 PM` + ✕ clear — instead of
