@@ -36,7 +36,7 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 | `Start-Flux.ps1` | PS 5.1-compatible local server + JSON persistence. **The repo copy is the generic/public version** (`DataFolder` defaults to `Documents\Flux_Data`). Ramiro's personal install points at his own share — don't overwrite the repo copy with the personal one. |
 | `Flux.vbs` / `Flux-AutoLaunch.vbs` | Silent launchers (start server, open the PWA). |
 | `README.md` | Public README with the screenshot gallery. Update the gallery when the look changes. |
-| `screenshots/` | 11 demo-data screenshots (`01-dashboard-light.png` … `11-collapsed-sidebar-dark.png`) used by the README. |
+| `screenshots/` | 25 demo-data screenshots (`01-dashboard.png` … `25-collapsed-sidebar-dark.png`, 2880×1800 PNG; the time picker is 2880×2250) used by the README gallery. |
 | `fluxdashboard.png` | Hero image at the top of the README. |
 | `icons/` | App icon (SVG source + PNGs) and `manifest.webmanifest`, served by `Start-Flux.ps1`. Must sit next to the script. |
 
@@ -94,6 +94,19 @@ Publicly it is referred to as **"Task App"** (on the portfolio site), not "Flux"
 ## Changelog (newest first)
 
 ### 2026-12-23
+- **README screenshots refreshed — 11 → 25 views**, rendered from the current app (new icon, Cancel/Done
+  picker): dashboard, kanban, list, calendar, day agenda + month list, date picker, time wheels,
+  month/year wheels, pop-up menus, in-app alert, search, task detail, focus timer, weekly review, streak,
+  at risk, in progress, time analytics, completion history, archive, settings, compact + collapsed,
+  dashboard dark, kanban dark, collapsed sidebar dark. Old `01-dashboard-light`, `05-task-detail` …
+  `11-collapsed-sidebar-dark` removed; `fluxdashboard.png` (README hero) replaced. Render method: real
+  app file, mocked `/api` backend, frozen clock (Wed 2026-12-16 10:42), made-up demo data (projects Work,
+  Home Lab, Study, Personal; no real hosts, shares, people or company details), 1440×900 @2x, Inter in
+  place of Plus Jakarta Sans. The portfolio uses the same renders with the name swapped to "Task App".
+- README feature list brought up to date: calendar day agenda + month list, click/double-click days,
+  due times + compact picker with Cancel/Done, overdue after the due time, pop-up menus, segmented
+  priority, in-app alerts, Work as the default project, focus timer task picker (breaks don't count),
+  "Due now" notifications, fixed sidebar, density toggle, Back/Dashboard, app icon, safe saves.
 - **App icon / logo**: blue gradient tile (#4FB2FF → #0A7AFF → #3D4FE0) with a white progress
   ring (~80%) and checkmark, Liquid Glass sheen. Source `icons/favicon.svg`; PNGs 192/512,
   maskable 512, apple-touch 180, favicon 32, plus `icons/manifest.webmanifest` (name "Flux",

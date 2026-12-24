@@ -12,34 +12,60 @@ A self-hosted task and productivity tracker built for personal productivity, wor
 
 ## Screenshots
 
-Demo data, macOS-style redesign (October 2026). Click any image for full size.
+Demo data, December 2026 release. Click any image for full size.
 
 | Dashboard | Kanban |
 |:--:|:--:|
-| [![Dashboard](screenshots/01-dashboard-light.png)](screenshots/01-dashboard-light.png) | [![Kanban](screenshots/02-kanban.png)](screenshots/02-kanban.png) |
+| [![Dashboard](screenshots/01-dashboard.png)](screenshots/01-dashboard.png) | [![Kanban](screenshots/02-kanban.png)](screenshots/02-kanban.png) |
 
 | List | Calendar |
 |:--:|:--:|
 | [![List](screenshots/03-list.png)](screenshots/03-list.png) | [![Calendar](screenshots/04-calendar.png)](screenshots/04-calendar.png) |
 
-| Task detail | Completion history |
+| Day agenda & month list | Date picker |
 |:--:|:--:|
-| [![Task detail](screenshots/05-task-detail.png)](screenshots/05-task-detail.png) | [![Completion history](screenshots/06-completion-history.png)](screenshots/06-completion-history.png) |
+| [![Day agenda & month list](screenshots/05-day-agenda.png)](screenshots/05-day-agenda.png) | [![Date picker](screenshots/06-date-picker.png)](screenshots/06-date-picker.png) |
 
-| New task sheet | Pomodoro timer |
+| Time wheels | Month / year wheels |
 |:--:|:--:|
-| [![New task](screenshots/07-new-task-sheet.png)](screenshots/07-new-task-sheet.png) | [![Pomodoro](screenshots/08-pomodoro.png)](screenshots/08-pomodoro.png) |
+| [![Time wheels](screenshots/07-time-picker.png)](screenshots/07-time-picker.png) | [![Month / year wheels](screenshots/08-month-picker.png)](screenshots/08-month-picker.png) |
 
-| Dark mode | Kanban, dark |
+| Pop-up menus | In-app alert |
 |:--:|:--:|
-| [![Dashboard dark](screenshots/09-dashboard-dark.png)](screenshots/09-dashboard-dark.png) | [![Kanban dark](screenshots/10-kanban-dark.png)](screenshots/10-kanban-dark.png) |
+| [![Pop-up menus](screenshots/09-menus.png)](screenshots/09-menus.png) | [![In-app alert](screenshots/10-alert.png)](screenshots/10-alert.png) |
 
-<details>
-<summary>Collapsed sidebar</summary>
+| Search | Task detail |
+|:--:|:--:|
+| [![Search](screenshots/11-search.png)](screenshots/11-search.png) | [![Task detail](screenshots/12-task-detail.png)](screenshots/12-task-detail.png) |
 
-[![Collapsed sidebar](screenshots/11-collapsed-sidebar-dark.png)](screenshots/11-collapsed-sidebar-dark.png)
+| Focus timer | Weekly review |
+|:--:|:--:|
+| [![Focus timer](screenshots/13-focus-timer.png)](screenshots/13-focus-timer.png) | [![Weekly review](screenshots/14-weekly-review.png)](screenshots/14-weekly-review.png) |
 
-</details>
+| Streak | At risk |
+|:--:|:--:|
+| [![Streak](screenshots/15-streak.png)](screenshots/15-streak.png) | [![At risk](screenshots/16-at-risk.png)](screenshots/16-at-risk.png) |
+
+| In progress | Time analytics |
+|:--:|:--:|
+| [![In progress](screenshots/17-in-progress.png)](screenshots/17-in-progress.png) | [![Time analytics](screenshots/18-time-analytics.png)](screenshots/18-time-analytics.png) |
+
+| Completion history | Archive |
+|:--:|:--:|
+| [![Completion history](screenshots/19-completion-history.png)](screenshots/19-completion-history.png) | [![Archive](screenshots/20-archive.png)](screenshots/20-archive.png) |
+
+| Settings | Compact & collapsed |
+|:--:|:--:|
+| [![Settings](screenshots/21-settings.png)](screenshots/21-settings.png) | [![Compact & collapsed](screenshots/22-compact-collapsed.png)](screenshots/22-compact-collapsed.png) |
+
+| Dashboard, dark | Kanban, dark |
+|:--:|:--:|
+| [![Dashboard, dark](screenshots/23-dashboard-dark.png)](screenshots/23-dashboard-dark.png) | [![Kanban, dark](screenshots/24-kanban-dark.png)](screenshots/24-kanban-dark.png) |
+
+| Collapsed sidebar, dark |
+|:--:|
+| [![Collapsed sidebar, dark](screenshots/25-collapsed-sidebar-dark.png)](screenshots/25-collapsed-sidebar-dark.png) |
+
 
 ---
 
@@ -236,14 +262,19 @@ Everything auto-saves. The sync indicator in the top-left of the sidebar (next t
 ### Layouts (available per view)
 
 - **Kanban** — drag-and-drop between To Do / In Progress / Done. Done column sorted by most recently completed.
-- **List** — table with sortable columns, quick checkbox completion
-- **Calendar** — month grid, tasks appear on their due dates, click a day to add a task on that date
+- **List** — table with sortable columns, quick checkbox completion. Adapts to the window: at half-screen widths the Project column folds into a colored dot so titles stay readable
+- **Calendar** — Apple Calendar-style month grid: tasks on their due days (timed ones show their time), today in blue, the selected day in black. **Click a day** to select it, **double-click** (or press Enter) to add a task on that date, arrow keys move between days, and the "December 2026 ›" title opens month/year wheels to jump
+  - **Day agenda** under the grid — the selected day's tasks (all-day first, then by time) with tick-off circles, priority and project; when today is selected it also lists overdue tasks
+  - **Month list** beside it — a To Do / Done switch: open tasks due this month grouped by day (overdue days in red), or everything finished this month
 
 ### Task management
 
 - **Task detail page** — full-page view with progress bar, status timeline, time-in-status breakdown, quick status buttons, notes, subtasks, tags, and edit/delete actions
-- **Priority levels** — High / Medium / Low with colored indicators
-- **Due dates** with overdue alerts
+- **Priority levels** — High / Medium / Low with colored indicators, set with a segmented control
+- **Apple-style pop-up menus** for Project, Status, Repeat and the Completion History filters (colored project dots, checkmark on the current choice, keyboard + type-ahead)
+- **In-app alerts** for deleting a task or project and for importing a backup — no browser pop-up boxes
+- **New tasks default to the Work project** (or the project whose view you're in)
+- **Due dates and optional due times** — set with an iOS-style compact picker: month grid, hour/minute wheels, AM/PM switch, and **Cancel / Done** buttons (Cancel puts the previous date back; Esc = Cancel, Enter = Done). A task due today with a time turns overdue once that time passes
 - **Subtasks** with individual checkboxes
 - **Notes** per task
 - **Tags** — comma-separated, filterable from sidebar
@@ -260,14 +291,18 @@ Everything auto-saves. The sync indicator in the top-left of the sidebar (next t
   - `^today` / `^tomorrow` / `^mon`–`^sun` / `^2026-05-01` — due date
   - `+tagname` — tags
   - Example: `Fix printer jam #work !high ^tomorrow +hardware`
-- **Pomodoro timer** (click the circle icon bottom-left) — 25/5/15 minute presets, auto-logs completed sessions to whichever task is currently "In Progress"
+- **Pomodoro timer** (timer icon bottom-left, or **Start Focus** on any task's page) — 25/5/15 minute presets; a "Focusing on" menu picks the task the minutes are logged to. Only focus sessions count — breaks don't add task time
 - **Global search** — press `/` to focus, searches titles, notes, and tags
-- **Browser notifications** — nudges for tasks due today and overdue items (permission prompt on first launch)
-- **Collapsible sidebar** — click the orange toggle button on the sidebar edge (or press `B`) to collapse it to an icon rail for more main-content space
+- **Browser notifications** — nudges for tasks due today and overdue items, and a "Due now" alert at a timed task's due time (permission prompt on first launch)
+- **Collapsible sidebar** — the toggle button on the sidebar edge (or press `B`) collapses it to an icon rail showing the app icon and badges. On normal widths the sidebar stays fixed while the page scrolls
+- **Comfy / Compact density** — toggle in the sidebar footer
+- **Back / Dashboard navigation** — detail pages remember where you came from
 
 ### Themes and accessibility
 
-- **Light and dark themes** — toggle in sidebar footer or press `T`
+- **Light and dark themes** — toggle in sidebar footer or press `T`; the installed app's title bar follows the theme
+- **App icon** — a blue gradient tile with a progress ring and checkmark (`icons/`), used for the browser tab, the sidebar, and the installed app in the taskbar and Start menu
+- **macOS-style design** with SwiftUI-style spring animations on buttons, hover and view changes (switched off under reduced motion)
 - **Keyboard shortcuts** (all documented in Settings):
   - `N` — New task
   - `/` — Focus search
@@ -280,6 +315,7 @@ Everything auto-saves. The sync indicator in the top-left of the sidebar (next t
 ### Data management
 
 - **Settings modal** (gear icon) — enable notifications, Export JSON backup, Import JSON restore, view sync status, see all keyboard shortcuts and quick-add syntax
+- **Safe saves** — atomic writes, 10 rotating backups, a 25 MB cap that refuses runaway writes, and a browser-storage fallback if the backend isn't running
 
 ---
 
